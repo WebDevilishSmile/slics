@@ -82,6 +82,7 @@
 
 - [x] allow user's to reply to SLIC comments (one thread per comment)
 - [x] consider removing tiptap and just using textfield or textarea
+- [x] the SLICs and tips flyers describe the tip box without its topic chips (removed 2026-11-16): "Share a tip with the next driver", Add pin, Add phone (2026-11-30)
 
 ## SLIC directions (`SLIC-DIRECTIONS.md`)
 

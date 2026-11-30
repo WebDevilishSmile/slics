@@ -107,7 +107,7 @@ Six short screen recordings for drivers who aren't comfortable with apps. Each o
 | 2 | Tap **Tips**, page scrolls to Driver tips | "Tap **Tips** to read them." |
 | 3 | Tap **Top**, then **Newest** | "**Top** shows the most helpful first. **Newest** shows the latest. Check how old a tip is: an old gate code may not work." |
 | 4 | Tap the thumbs up on a tip | "If a tip helped you, give it a thumbs up. That moves the good ones to the top." |
-| 5 | Tap a topic, like **Parking** | "To add your own, tap a topic, like **Parking**…" |
+| 5 | Tap the box under **Share a tip with the next driver** | "To add your own, tap the box…" |
 | 6 | Type a short tip | "…type what the next driver should know…" |
 | 7 | Tap **Post tip** | "…and tap **Post tip**. That's it." |
 | 8 | Point at the pencil and trash can on your tip | "Made a mistake? The pencil changes your tip, the trash can deletes it." |

@@ -14,7 +14,10 @@
   and back.
   The phone shows the made-up SLIC the landing page and /help use (OAKHB), and
   every tip on the page is made up, never a real one. The words are the app's
-  own (comments/CommentComposer.jsx for the topics, Add pin and Post tip;
+  own (comments/CommentComposer.jsx for "Share a tip with the next driver",
+  Add pin, Add phone and Post tip; the topic chips it had until 2026-11-16 are
+  gone from the steps and the phone, and the examples' labels are only kinds
+  of tip;
   comments/Comments.jsx for "Share a tip about…"; comments/CommentPrompt.jsx
   for "How was…?"; help/guides.jsx "Post a tip", "Vote, reply, or change your
   tip" and "Get a notification when someone replies"): rename a button there
@@ -81,9 +84,9 @@
   .tiles .on { background: var(--blue); color: #fff; border-color: var(--blue); }
   .tipshead { font-weight: 800; font-size: 10pt; margin-bottom: 5pt; display: flex; justify-content: space-between; align-items: baseline; }
   .tipshead span { font-weight: 600; font-size: 7.2pt; color: #4a5560; }
-  .chips { display: flex; flex-wrap: wrap; gap: 3pt; margin-bottom: 6pt; }
-  .chips span { border: 0.6pt solid var(--line); border-radius: 9pt; padding: 1pt 5.5pt; font-weight: 600; font-size: 7.2pt; }
-  .chips .on { border-color: var(--blue); color: var(--blue); background: var(--tint); }
+  .share { font-weight: 700; font-size: 8.2pt; margin-bottom: 4pt; }
+  .acts.end { justify-content: flex-end; }
+  .callrow { margin-top: 3pt; }
   .box { border: 1pt solid var(--blue); border-radius: 8pt; padding: 5pt 7pt; min-height: 36pt; background: #fff; }
   .box .caret { display: inline-block; width: 0.8pt; height: 9pt; background: #10151a; vertical-align: -1.5pt; margin-left: 0.5pt; }
   .acts { display: flex; gap: 4pt; align-items: center; margin-top: 5pt; }
@@ -128,7 +131,7 @@
     <h2>Post a tip in under a minute</h2>
     <ol class="steps">
       <li><b>Look up the SLIC</b> you just ran: scan the code, or open SLICs and search for it.</li>
-      <li><b>Scroll to "Driver tips"</b> and tap a topic to start: <b>Gate / guard</b>, <b>Parking</b>, <b>Dock / door</b>, <b>Hours</b>, <b>Contact</b>, <b>Heads-up</b> or <b>Directions</b>. Or just tap the box.</li>
+      <li><b>Scroll to "Driver tips"</b> and tap the box under "Share a tip with the next driver".</li>
       <li><b>Type what you wish you'd known</b> the first time. One or two lines is plenty.</li>
       <li><b>Tap <span class="tap">Post tip</span>.</b> That's it. It's there for every driver who looks up that SLIC.</li>
     </ol>
@@ -148,7 +151,7 @@
 
     <div class="post">
       <h2>Standing at the spot? Pin it.</h2>
-      <p>Tap <span class="tap">Add pin</span>, then <span class="tap">Use my location</span>, and the tip marks that exact spot: the hidden gate, the right door, the drop lot. Use it only when you're there. A pin can go up with no words at all, and other drivers open it in their maps app.</p>
+      <p>Tap <span class="tap">Add pin</span>, then <span class="tap">Use my location</span>, and the tip marks that exact spot: the hidden gate, the right door, the drop lot. Use it only when you're there. A pin can go up with no words at all, and other drivers open it in their maps app. Know who to call? Tap <span class="tap">Add phone</span> and type the number: other drivers get a button that calls it.</p>
     </div>
 
     <div class="block">
@@ -172,12 +175,14 @@
       </div>
       <div class="card">
         <div class="tipshead">Driver tips <span>Top · Newest</span></div>
-        <div class="chips"><span>Gate / guard</span><span>Parking</span><span>Dock / door</span><span>Hours</span><span>Contact</span><span class="on">Heads-up</span><span>Directions</span></div>
-        <div class="box">Heads-up: low bridge on Mill St. on the way in. Stay on Route 30.<span class="caret"></span></div>
-        <div class="acts"><span class="btn grow"><span class="pin"></span>Add pin</span><span class="btn">Cancel</span><span class="btn go">Post tip</span></div>
+        <div class="share">Share a tip with the next driver</div>
+        <div class="box">Low bridge on Mill St. on the way in. Stay on Route 30.<span class="caret"></span></div>
+        <div class="acts"><span class="btn"><span class="pin"></span>Add pin</span><span class="btn"><svg viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" style="flex:none"><path fill="#0172b5" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>Add phone</span></div>
+        <div class="acts end"><span class="btn">Cancel</span><span class="btn go">Post tip</span></div>
         <div class="tip">
           <div class="who"><span class="av">D</span><div><b>Dave</b> <svg viewBox="0 0 24 24" width="9" height="9" aria-label="Verified driver" style="vertical-align:-1.5px"><path fill="#0172b5" d="m23 12-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48z"/></svg> <span class="muted">· 2 days ago</span></div></div>
-          <div>Gate / guard: Feeders use the north gate. Check in at the guard shack, then doors 14–20.</div>
+          <div>Feeders use the north gate. Check in at the guard shack, then doors 14–20.</div>
+          <div class="callrow"><span class="pill"><svg viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" style="flex:none"><path fill="#0172b5" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>(610) 555-0134</span></div>
           <div class="tipfoot"><span class="pill"><span class="pin"></span>Pinned spot</span><span class="muted"><svg viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" style="vertical-align:-1px"><path fill="#0172b5" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg> 6</span><span class="muted">Reply</span></div>
         </div>
       </div>

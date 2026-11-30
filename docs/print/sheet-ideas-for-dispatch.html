@@ -12,6 +12,8 @@
   Every name in it is made up. Never put the sheet's link or id in here, or a
   real driver's name or phone number.
 
+  Idea 1 (2026-11-30, Tiago's call): shifter jobs as a section under their
+  own heading, like the sleeper teams, never a tab of their own.
   Page 1 (since 2026-11-30) is the whole picture on one page, for a reader
   with time for one: the four aims, all 16 ideas in a line each grouped by
   the page that explains them, where to start, and how we'd go about it.
@@ -74,7 +76,7 @@
   table.sheet td, table.sheet th { padding: 1.4pt 3pt; white-space: nowrap; }
   table.sheet th { font: 700 6.9pt Consolas, "Courier New", monospace; background: #d9d9d9; }
   table.sheet .title td { font-weight: 700; background: #fff; }
-  table.sheet .section td { font-weight: 700; background: #111; color: #fff; letter-spacing: 0.03em; }
+  table.sheet .section td { font-weight: 700; background: #111; color: #fff; letter-spacing: 0.03em; font-family: "Segoe UI", Arial, sans-serif; }
   table.sheet .heading td { font-weight: 700; background: #eef0f3; }
   table.sheet .new { background: #e3f2e8; }
   table.sheet .gap td { background: repeating-linear-gradient(135deg, #fff 0 3pt, #e9ebee 3pt 6pt); color: #333; font-family: "Segoe UI", Arial, sans-serif; font-style: italic; }
@@ -116,7 +118,7 @@
   <table class="glance">
     <tr><th></th><th>Idea</th><th>In a line</th><th>Time</th></tr>
     <tr class="group"><td colspan="4">The weekly tab · page 2</td></tr>
-    <tr><td>1</td><td><b>Shifter jobs in a place of their own</b></td><td>Their own tab, so no rows need hiding. Their own section on the week's tab comes <span class="tag later">After an app update</span></td><td>A few min a week</td></tr>
+    <tr><td>1</td><td><b>Shifter jobs in their own section</b></td><td>Under a <code>SHIFTER JOBS</code> heading on the week's tab, so no rows need hiding <span class="tag later">After an app update</span></td><td>Once it's ready</td></tr>
     <tr><td>2</td><td><b>A Notes column</b></td><td>One column right of Description for notes; the app ignores it</td><td>5 min, once</td></tr>
     <tr><td>3</td><td><b>Headings in the pick list</b></td><td><code>*COVER DRIVERS 1-20</code> and <code>*ON CALL 21 AND UP</code> rows</td><td>2 min a week</td></tr>
     <tr><td>4</td><td><b>Sleeper teams in their own section</b></td><td>The ER seats together under one heading <span class="tag later">After an app update</span></td><td>Once it's ready</td></tr>
@@ -170,6 +172,8 @@
     <tr><td>CS1</td><td></td><td></td><td>PEAK JOB</td><td></td><td>14:00</td><td>14:00</td><td></td><td>Carrier shifting</td><td class="new" colspan="2"></td><td class="note">← one code (6)</td></tr>
     <tr class="section"><td colspan="11">SLEEPER TEAMS</td><td class="note">← app update (4)</td></tr>
     <tr><td>ER18013</td><td>ROE, RICHARD</td><td>LEE, SAM</td><td>VACATION</td><td></td><td></td><td></td><td></td><td></td><td class="new" colspan="2">3rd move from LV81</td><td class="note"></td></tr>
+    <tr class="section"><td colspan="11">SHIFTER JOBS (NOT FOR BID)</td><td class="note">← app update (1)</td></tr>
+    <tr><td>SH02</td><td></td><td>GRAY, MORGAN</td><td>VACATION</td><td></td><td>06:00</td><td>06:00</td><td></td><td>Mon-Fri: BETPA&gt;Shift</td><td class="new" colspan="2"></td><td class="note">← nothing hidden (1)</td></tr>
     <tr class="gap"><td colspan="11">one blank row, then the pick list</td><td class="note"></td></tr>
     <tr><th></th><th>NAME</th><th></th><th></th><th colspan="7">PICK #1 … PICK #7</th><td class="note"></td></tr>
     <tr class="heading"><td></td><td class="new">*COVER DRIVERS 1-20</td><td></td><td></td><td colspan="7"></td><td class="note">← skipped (3)</td></tr>
@@ -179,15 +183,14 @@
     <tr class="heading"><td></td><td class="new">*ON CALL 21 AND UP</td><td></td><td></td><td colspan="7"></td><td class="note">← (3)</td></tr>
     <tr><td>13:00</td><td>KIM, ALEX</td><td>21</td><td></td><td colspan="7"></td><td class="note"></td></tr>
   </table>
-  <p class="small" style="margin-top:-3pt">And the shifter jobs, with nothing hidden, on a tab of their own named <code>SHIFTERS 11/28/2026</code> (1), laid out the same way.</p>
 
   <div class="cols">
     <div>
-      <h3><span class="n">1</span>Shifter jobs in a place of their own</h3>
+      <h3><span class="n">1</span>Shifter jobs in their own section</h3>
       <p>Today the shifter jobs sit at the top of the job list in gray, and each row is hidden so drivers don't see them as jobs to bid on. It works, but it's easy to miss a row, and a hidden row is easy to forget is there.</p>
       <p class="seen"><b>Seen:</b> on W/E 11/28, seven shifter rows hidden at the top, and one of them (<code>SH07</code>) listed again further down among the bid jobs, in orange and not hidden.</p>
-      <p><b>Option A</b> <span class="tag today">Works today</span> A tab of their own each week, like <code>SHIFTERS 11/28/2026</code>. The app only reads tabs named with the date alone, so drivers never see it, and nothing needs hiding.</p>
-      <p><b>Option B</b> <span class="tag later">After an app update</span> On the same tab, under a heading row <code>SHIFTER JOBS (NOT FOR BID)</code> below the bid jobs. If you'd prefer this, we'll teach the app to stop at that heading first and let you know when it's safe.</p>
+      <p><span class="tag later">After an app update</span> A heading row, <code>SHIFTER JOBS (NOT FOR BID)</code>, after the bid jobs and the sleeper teams, with the shifter jobs under it and nothing hidden. Everyone can see at a glance which jobs are shifters, and none of them can be mistaken for a job to bid on.</p>
+      <p>Like the sleeper teams (4), it needs one change to the app first: today the app reads a heading in the Job # column as a job, and the rows under it as jobs to bid on. We'll make that change and let dispatch know when it's safe. Until then, the gray, hidden rows keep working as they do.</p>
 
       <h3><span class="n">2</span>A Notes column</h3>
       <p>Add a column headed <code>Notes</code> to the right of Description. The app doesn't read it, so anything typed there stays a note: "STA needed", "3rd move from LV81", "no route".</p>

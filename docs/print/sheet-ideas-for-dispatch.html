@@ -27,8 +27,9 @@
   the W/E 11/28/2026 tab with its fills and hidden rows, the ON CALL, SHIFTERS
   and Jobs tabs' first rows, and the file's sharing ("anyone with the link can
   edit"). The app reads the sheet with an API key, so link viewing has to stay
-  on: idea 13 keeps it. Ideas marked "After an app update" need
-  lib/coverSheetParser.js to learn the section headings first.
+  on: idea 13 keeps it. Ideas 1 and 4's headings are read by
+  lib/coverSheetParser.js since 2026-11-30 (sectionHeading), so every idea
+  works today; the "After an app update" tag is unused now.
 -->
 <style>
   @page {
@@ -105,7 +106,7 @@
   <h1>ON CALL SHEET: ideas for an easier sheet</h1>
   <p class="sub">Suggestions for dispatch from the SLICs app · November 30, 2026</p>
 
-  <p class="lead">Dispatch keeps the ON CALL SHEET going every week, often in a hurry and, on bid day, with the phone ringing. We read every weekly tab since May and every edit since October, and the same few ideas kept coming up. <b>This page is the whole picture:</b> what we're hoping to help with, all 16 ideas in a line each, and where to start. Pages 2 to 5 explain each one, with the clicks. They're only suggestions: take any, all or none, in any order. None of them changes how the bid works, and the sheet stays yours.</p>
+  <p class="lead">Dispatch keeps the ON CALL SHEET going every week, often in a hurry and, on bid day, with the phone ringing. We read every weekly tab since May and every edit since October, and the same few ideas kept coming up. <b>This page is the whole picture:</b> what we're hoping to help with, all 16 ideas in a line each, and where to start. Pages 2 to 5 explain each one, with the clicks, and we can turn any of them into a step-by-step guide for you. They're only suggestions: take any, all or none, in any order. None of them changes how the bid works, and the sheet stays yours.</p>
 
   <div class="goals">
     <div><b>Faster to fill in</b>Type a job code and its driver, times and route fill in. Pick names and reasons from a list instead of typing them. <span class="refs">Ideas 5, 9, 16</span></div>
@@ -118,10 +119,10 @@
   <table class="glance">
     <tr><th></th><th>Idea</th><th>In a line</th><th>Time</th></tr>
     <tr class="group"><td colspan="4">The weekly tab · page 2</td></tr>
-    <tr><td>1</td><td><b>Shifter jobs in their own section</b></td><td>Under a <code>SHIFTER JOBS</code> heading on the week's tab, so no rows need hiding <span class="tag later">After an app update</span></td><td>Once it's ready</td></tr>
+    <tr><td>1</td><td><b>Shifter jobs in their own section</b></td><td>Under a <code>SHIFTER JOBS</code> heading on the week's tab, so no rows need hiding</td><td>10 min, once</td></tr>
     <tr><td>2</td><td><b>A Notes column</b></td><td>One column right of Description for notes; the app ignores it</td><td>5 min, once</td></tr>
     <tr><td>3</td><td><b>Headings in the pick list</b></td><td><code>*COVER DRIVERS 1-20</code> and <code>*ON CALL 21 AND UP</code> rows</td><td>2 min a week</td></tr>
-    <tr><td>4</td><td><b>Sleeper teams in their own section</b></td><td>The ER seats together under one heading <span class="tag later">After an app update</span></td><td>Once it's ready</td></tr>
+    <tr><td>4</td><td><b>Sleeper teams in their own section</b></td><td>The ER seats together under a <code>SLEEPER TEAMS</code> heading</td><td>5 min, once</td></tr>
     <tr class="group"><td colspan="4">Words, colors and a template · page 3</td></tr>
     <tr><td>5</td><td><b>Dropdowns for the common words</b></td><td>Pick Cover Reason and job / status from a short list</td><td>20 min, once</td></tr>
     <tr><td>6</td><td><b>One code per job</b></td><td>Capitals, no spaces, never shared by two jobs</td><td>As you go</td></tr>
@@ -138,7 +139,7 @@
     <tr class="group"><td colspan="4">Let the sheet fill itself in · page 5</td></tr>
     <tr><td>16</td><td><b>Names from a list, details from the Jobs tab</b></td><td>Pick a driver's name; type a job code and its driver, times and route appear</td><td>45 min, once</td></tr>
   </table>
-  <p class="legend">Every idea works with the app as it is today, except the two marked <span class="tag later">After an app update</span>: we'd change the app first and tell you when it's ready.</p>
+  <p class="legend">Every idea works with the app as it is today, the two section headings included: the app reads them.</p>
 
   <div class="cols">
     <div class="box">
@@ -151,7 +152,8 @@
     </div>
     <div class="box soft">
       <h3>How we'd go about it</h3>
-      <p style="margin:0 0 3pt">One idea at a time, on a quiet day, never a bid day. A word to a SLICs admin before the layout changes, and we'll watch the app that week. We're glad to set any of it up side by side with dispatch.</p>
+      <p style="margin:0 0 3pt"><b>Less on your plate:</b> for any idea, we'll write dispatch a step-by-step guide, click by click, or set it up side by side with you.</p>
+      <p style="margin:0 0 3pt">One idea at a time, on a quiet day, never a bid day. A word to a SLICs admin before the layout changes, and we'll watch the app that week.</p>
       <p style="margin:0">The tab names, title row, headers, <code>LAST, FIRST</code> names and pick numbers all stay as they are.</p>
     </div>
   </div>
@@ -170,9 +172,9 @@
     <tr><td>XTR4</td><td></td><td></td><td>PEAK JOB</td><td>18:00</td><td>18:00</td><td>18:00</td><td></td><td>WAA</td><td class="new" colspan="2"></td><td class="note"></td></tr>
     <tr><td>BE11</td><td></td><td></td><td>VACANT</td><td></td><td>21:30</td><td>21:30</td><td></td><td>Mon-Fri: BETPA&gt;NEWPA&gt;BETPA</td><td class="new" colspan="2">STA needed</td><td class="note">← a note (2)</td></tr>
     <tr><td>CS1</td><td></td><td></td><td>PEAK JOB</td><td></td><td>14:00</td><td>14:00</td><td></td><td>Carrier shifting</td><td class="new" colspan="2"></td><td class="note">← one code (6)</td></tr>
-    <tr class="section"><td colspan="11">SLEEPER TEAMS</td><td class="note">← app update (4)</td></tr>
+    <tr class="section"><td colspan="11">SLEEPER TEAMS</td><td class="note">← a heading (4)</td></tr>
     <tr><td>ER18013</td><td>ROE, RICHARD</td><td>LEE, SAM</td><td>VACATION</td><td></td><td></td><td></td><td></td><td></td><td class="new" colspan="2">3rd move from LV81</td><td class="note"></td></tr>
-    <tr class="section"><td colspan="11">SHIFTER JOBS (NOT FOR BID)</td><td class="note">← app update (1)</td></tr>
+    <tr class="section"><td colspan="11">SHIFTER JOBS (NOT FOR BID)</td><td class="note">← a heading (1)</td></tr>
     <tr><td>SH02</td><td></td><td>GRAY, MORGAN</td><td>VACATION</td><td></td><td>06:00</td><td>06:00</td><td></td><td>Mon-Fri: BETPA&gt;Shift</td><td class="new" colspan="2"></td><td class="note">← nothing hidden (1)</td></tr>
     <tr class="gap"><td colspan="11">one blank row, then the pick list</td><td class="note"></td></tr>
     <tr><th></th><th>NAME</th><th></th><th></th><th colspan="7">PICK #1 … PICK #7</th><td class="note"></td></tr>
@@ -189,8 +191,8 @@
       <h3><span class="n">1</span>Shifter jobs in their own section</h3>
       <p>Today the shifter jobs sit at the top of the job list in gray, and each row is hidden so drivers don't see them as jobs to bid on. It works, but it's easy to miss a row, and a hidden row is easy to forget is there.</p>
       <p class="seen"><b>Seen:</b> on W/E 11/28, seven shifter rows hidden at the top, and one of them (<code>SH07</code>) listed again further down among the bid jobs, in orange and not hidden.</p>
-      <p><span class="tag later">After an app update</span> A heading row, <code>SHIFTER JOBS (NOT FOR BID)</code>, after the bid jobs and the sleeper teams, with the shifter jobs under it and nothing hidden. Everyone can see at a glance which jobs are shifters, and none of them can be mistaken for a job to bid on.</p>
-      <p>Like the sleeper teams (4), it needs one change to the app first: today the app reads a heading in the Job # column as a job, and the rows under it as jobs to bid on. We'll make that change and let dispatch know when it's safe. Until then, the gray, hidden rows keep working as they do.</p>
+      <p><span class="tag today">Works today</span> A heading row, <code>SHIFTER JOBS (NOT FOR BID)</code>, after the bid jobs and the sleeper teams, with the shifter jobs under it and nothing hidden. Everyone can see at a glance which jobs are shifters, and none of them can be mistaken for a job to bid on.</p>
+      <p>The app reads the heading: every row under it, up to the next heading or the pick list, is kept from drivers just as a hidden row is, so moving the shifter jobs into the section changes nothing drivers see. That's why the section goes last: a job to bid on belongs above it. The heading is typed in the Job # cell, with the rest of its row left empty.</p>
 
       <h3><span class="n">2</span>A Notes column</h3>
       <p>Add a column headed <code>Notes</code> to the right of Description. The app doesn't read it, so anything typed there stays a note: "STA needed", "3rd move from LV81", "no route".</p>
@@ -206,8 +208,8 @@
       <p class="seen"><b>Worth knowing:</b> in the pick list, unlike the job list, a hidden row is still read. A hidden name with a call-in time shows in the app as a driver without a number. Deleting the row keeps it out (last week's tab still has it).</p>
 
       <h3><span class="n">4</span>Sleeper teams in their own section</h3>
-      <p><span class="tag later">After an app update</span> The <code>ER</code> seats under a <code>SLEEPER TEAMS</code> heading at the end of the job list: the seat, who's covering it, whose seat it is, and why. The covering driver's own row then says <code>COVERING ER18013</code>, as it does today.</p>
-      <p class="seen"><b>Seen:</b> the seats already gather at the end of the list, next to the "3rd move" notes. A heading would make that official. Drivers never see sleeper seats in the app either way.</p>
+      <p><span class="tag today">Works today</span> The <code>ER</code> seats under a <code>SLEEPER TEAMS</code> heading at the end of the job list: the seat, who's covering it, whose seat it is, and why. The covering driver's own row then says <code>COVERING ER18013</code>, as it does today.</p>
+      <p class="seen"><b>Seen:</b> the seats already gather at the end of the list, next to the "3rd move" notes. A heading would make that official. The app skips the heading and reads the seats under it as before; drivers never see sleeper seats either way.</p>
 
       <div class="box soft" style="margin-top:8pt">
         <h3>Why a word beats a color, every time</h3>

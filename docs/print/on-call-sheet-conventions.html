@@ -14,7 +14,7 @@
   @page {
     size: Letter;
     margin: 0.55in 0.6in 0.65in;
-    @bottom-left { content: "ON CALL SHEET conventions · November 16, 2026"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #555; }
+    @bottom-left { content: "ON CALL SHEET conventions · November 30, 2026"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #555; }
     @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #555; }
   }
   * { box-sizing: border-box; }
@@ -72,7 +72,7 @@
 <!-- ============================ PAGE 1 ============================ -->
 <section class="page">
   <h1>ON CALL SHEET: how the app reads the weekly cover tabs</h1>
-  <p class="sub">What we've learned from the way dispatch keeps the sheet, and a few small asks · November 16, 2026</p>
+  <p class="sub">What we've learned from the way dispatch keeps the sheet, and a few small asks · November 30, 2026</p>
 
   <p class="lead">Dispatch runs the ON CALL SHEET and the bid. The SLICs app only follows along: it shows each cover driver the week's jobs, their place on the pick list and their call-in time, read from the sheet within a minute of each edit. <b>The app never writes to the sheet, and can't.</b> The sheet is the record and the app is a copy of it. The app reads the text in the cells and nothing else (no colors, no comments).</p>
   <p class="small">Where this comes from: the 30 weekly tabs from May to November 2026, and every change the app recorded from October 14 to November 11 (5,614 changed cells). Most of what follows is simply how the sheet is already kept, written down so the app can keep up with it. Where we ask for something, it's because the app stumbled on it at least once, and we say what happened. Dispatch has the final say on all of it.</p>
@@ -146,7 +146,7 @@
         <li><span class="tag must">App needs</span><b>One tab per week.</b> With two tabs of the same date, the app reads the first one only.</li>
         <li><span class="tag helps">Helps</span><b>An idea, if it suits dispatch:</b> build next week under a working name (<code>DRAFT 11/28</code>) and rename it to the date when it's ready. The app ignores a draft, so drivers get one "Cover jobs posted" for the finished week instead of following it as it's typed.
           <div class="found"><b>Seen:</b> W/E 11/21 was built in the open over four days: 166 jobs added and 142 removed along the way, for a list of 51.</div></li>
-        <li><span class="tag must">App needs</span><b>A hidden row is hidden from drivers</b> in the app too (admins still see it, marked "Hidden in sheet"). That's how the shifter jobs at the top stay out of drivers' view today; unhidden, they'd show as jobs to bid on. The app goes only by <b>Hide row</b>: a row filtered out or squeezed small still shows. Sleeper jobs (<code>ER</code> and a number) are never shown to drivers either way.</li>
+        <li><span class="tag must">App needs</span><b>A hidden row is hidden from drivers</b> in the app too (admins still see it, marked "Hidden in sheet"). That's how the shifter jobs at the top stay out of drivers' view today (a <code>SHIFTER JOBS</code> section, under Job #, does the same); unhidden, they'd show as jobs to bid on. The app goes only by <b>Hide row</b>: a row filtered out or squeezed small still shows. Sleeper jobs (<code>ER</code> and a number) are never shown to drivers either way.</li>
       </ul>
 
       <h3>Job #</h3>
@@ -156,6 +156,7 @@
         <li><span class="tag helps">Helps</span><b>Capitals, no spaces:</b> <code>CPU2</code> rather than <code>cpu2</code> or <code>ER18013?</code>. The app treats them as the same job; drivers just see it as typed.</li>
         <li><span class="tag helps">Helps</span><b>A number on two rows</b> (a two-driver sleeper team, a shifter job shown twice) works fine; hiding one hides both.
           <div class="found"><b>Seen:</b> 26 repeated numbers in 16 weeks, all <code>ER</code> or <code>SH</code>, plus <code>CPU4</code> twice on 11/21.</div></li>
+        <li><span class="tag helps">Helps</span><b>Headings for a section:</b> <code>SLEEPER TEAMS</code> or <code>SHIFTER JOBS (NOT FOR BID)</code> typed in the Job # cell, with the rest of the row empty. The app skips the heading row. Under <code>SHIFTER JOBS</code>, every row up to the next heading or the pick list is kept from drivers, just like a hidden row, so that section goes last.</li>
       </ul>
     </div>
     <div>

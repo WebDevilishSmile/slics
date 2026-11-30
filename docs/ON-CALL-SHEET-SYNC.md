@@ -132,6 +132,24 @@ saved reads differently.
   (`lib/coverBidJobRow.js`) and `picked` in `toDriverCoverJob`; ask before changing it,
   since every note seen so far closed the job.
 
+**Section headings in the job list (since 2026-11-30, `sectionHeading` in
+`lib/coverSheetParser.js`).** `print/SHEET-IDEAS-FOR-DISPATCH.pdf` asks dispatch (ideas 1
+and 4) to put the sleeper seats and the shifter jobs under their own headings instead of
+hiding rows, and Tiago chose sections over a shifters tab of their own. A row whose Job #
+says `SLEEPER TEAMS` or `SHIFTER JOBS` (any case, after an optional `*` or `#`, with
+anything after it, like "(NOT FOR BID)"), and whose other job cells are empty, is a
+heading, not a job. Under `SLEEPER TEAMS` rows are read as before (the `ER` seats hide
+themselves). Under `SHIFTER JOBS` every row, up to the next heading or the pick header,
+gets `sheetHidden` as if its row were hidden in the sheet, so a shifter job reads the
+same either way and moving the rows from the top into the section changes nothing saved.
+A row with a time, a name or a route in it is a job, whatever its Job # says.
+
+Before it shipped, the new reader and the live one read the 12 real tabs from 9/26 to
+12/12/2026 (none has a heading) and saved exactly the same jobs and picks; and on the
+sample sheet's week with both headings, the live reader made each heading a job and
+showed SH02, SH07 and WA08 to drivers, while the new one skipped the headings, kept the
+three from drivers and read the pick list the same.
+
 ## Conventions for the sheet (2026-11-11)
 
 `print/ON-CALL-SHEET-CONVENTIONS.pdf` is a four-page printable for the people who keep the

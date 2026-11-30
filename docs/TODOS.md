@@ -62,12 +62,11 @@ Built and live, waiting on a check or a step only Tiago can do.
 
 ## Waiting
 
-- [ ] **Waiting on dispatch (2026-11-16): `print/SHEET-IDEAS-FOR-DISPATCH.pdf`.** Shifter
-      jobs (idea 1) and sleeper teams (idea 4) go in sections under their own headings on
-      the weekly tab (Tiago, 2026-11-30: never a tab of their own). Before dispatch uses
-      them, `lib/coverSheetParser.js` has to skip the `SLEEPER TEAMS` heading and stop at
-      the `SHIFTER JOBS` one: today a heading in the Job # column reads as a job, and the
-      shifter rows under it as jobs to bid on. The other ideas need nothing
+- [ ] **Waiting on dispatch (2026-11-16): `print/SHEET-IDEAS-FOR-DISPATCH.pdf`.** All 16
+      ideas work with the app as it is: since 2026-11-30 it reads the `SLEEPER TEAMS` and
+      `SHIFTER JOBS` headings (ideas 4 and 1; `ON-CALL-SHEET-SYNC.md` "Section headings").
+      When dispatch first uses the sections, watch that week on `/admin/cover/jobs`: the
+      shifter jobs should be labeled "Hidden in sheet" and nothing else
 
 - [ ] **On hold (2026-11-12) until Tiago picks it back up: SLIC directions, stage 4,** the
       route as waypoints in Google Maps (`SLIC-DIRECTIONS.md`). Before then: confirm

@@ -38,10 +38,15 @@ const TIPS = [
   'Add SLICs to your home screen from the menu, and it opens like an app.',
   'A red number on the Tips button means new tips since you last looked.',
   'On an iPhone, the arrow next to Open map switches between Google and Apple Maps.',
-  'Not sure what to write? Tap a starter like Parking or Gate / guard and fill in the rest.',
+  'Some SLICs have a Directions button. Read aloud reads the steps to you as you go.',
+  'Writing a tip? Add pin marks the exact gate, door or dock on the map.',
+  'Add phone puts a number in your tip that other drivers can call with one tap.',
   'Tap the thumbs-up on a tip that helped. The most useful tips rise to the top.',
   'Got something wrong in your tip? Tap the pencil on it to fix it.',
+  'Know the way into a SLIC with no directions yet? Tap Add directions under its card.',
+  'Wrong address or phone number? Tap “Something wrong with this SLIC?” under the card.',
   'Driving at night? Turn on Dark mode in the menu.',
+  'Stuck on something? Help in the menu has a short guide for every button.',
 ];
 
 // Per-viewer convenience only: where this device is in the tips.

@@ -17,8 +17,8 @@
   -print-to-pdf=…, each flag with two dashes. The QR code is the SLICs
   flyer's (https://www.slics.app). Unlike the other flyers, the phone shows a
   real card: BAYNJ's own, as the app showed it on 2026-12-04 (SLIC 0769,
-  400 PORT LINCOLN RD, BAYONNE, NJ 07002, Center, no phone yet so no Call
-  tile, one tip, no directions so "Know the way? Add directions",
+  400 Port Lincoln Rd, Bayonne, NJ 07002, Center, Call for its dispatch
+  phone, one tip, no directions so "Know the way? Add directions",
   home/SlicActions.jsx and home/AddDirections.jsx). The tip's text isn't
   shown: no made-up tips on a real building, since they'd read as fact.
   Check the card against the app's BAYNJ record before printing.
@@ -86,7 +86,7 @@
   .pill .pin { width: 5pt; height: 5pt; }
   .tip2 { border-top: 0.5pt solid #e3eaf2; margin-top: 6pt; padding-top: 5pt; }
   .badge.seen { background: var(--blue); }
-  .tiles.one { grid-template-columns: 1fr; }
+  .tiles.two { grid-template-columns: repeat(2, 1fr); }
   .under { display: flex; gap: 10pt; justify-content: center; color: var(--blue); font-weight: 700; margin-top: 5pt; }
   .addway { color: var(--blue); font-weight: 700; text-align: center; margin-top: 6pt; }
   .box { background: var(--tint); border-radius: 8pt; padding: 6pt 8pt; color: #4a5560; margin-top: 4pt; }
@@ -159,10 +159,10 @@
           <div><div class="big">BAYNJ</div><div class="muted">SLIC 0769</div></div>
           <span class="kind">Center</span>
         </div>
-        <div class="addr"><span class="pin"></span><div>400 PORT LINCOLN RD<br>BAYONNE, NJ 07002</div></div>
+        <div class="addr"><span class="pin"></span><div>400 Port Lincoln Rd<br>Bayonne, NJ 07002</div></div>
         <div class="nav"><span>Open map</span><small>Google Maps</small></div>
         <div class="navnote">Map routes may not be truck-friendly. If unsure, ask dispatch for directions.</div>
-        <div class="tiles one"><div>Tips<span class="badge seen">1</span></div></div>
+        <div class="tiles two"><div>Call</div><div>Tips<span class="badge seen">1</span></div></div>
         <div class="addway">Know the way? Add directions</div>
       </div>
       <div class="card">

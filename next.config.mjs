@@ -73,10 +73,13 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // The printed flyers ride along with the email route, which attaches them
-  // (lib/flyers.js); they aren't served to the web.
+  // The printed flyers ride along with the email route, which attaches them,
+  // and the super admin's flyer route, which opens them (lib/flyers.js);
+  // they aren't public.
   outputFileTracingIncludes: {
     '/api/emails': ['./docs/print/*.pdf'],
+    // A glob: `[key]` written out would be a character class.
+    '/api/flyers/*': ['./docs/print/*.pdf'],
   },
   // No `X-Powered-By: Next.js` (docs/SECURITY.md #30).
   poweredByHeader: false,
@@ -102,7 +105,15 @@ const nextConfig = {
   // Security headers on every response (docs/SECURITY.md #12).
   async headers() {
     return [
-      { source: '/(.*)', headers: securityHeaders },
+      // Every path but a flyer's PDF gets the full set. A PDF served with
+      // `object-src 'none'` is a blocked plugin in Chrome and Safari, so the
+      // flyers (/api/flyers/[key], super admin only, our own files) get the
+      // rest of the headers without the CSP.
+      { source: '/((?!api/flyers/).*)', headers: securityHeaders },
+      {
+        source: '/api/flyers/:key',
+        headers: securityHeaders.filter((header) => header.key !== 'Content-Security-Policy'),
+      },
       // The service worker is always re-checked, so a fix reaches every
       // device on its next visit instead of after a cache expires.
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }] },

@@ -14,6 +14,7 @@ import { Alert, Box } from '@mui/material';
 import { CONTACT_EMAIL } from '@/constants';
 import ActivityList from './ActivityList';
 import HubCard from './HubCard';
+import HubFlyers from './HubFlyers';
 import HubSection from './HubSection';
 import HomeBasePreview from './HomeBasePreview';
 import HomeBuildings from './HomeBuildings';
@@ -185,6 +186,14 @@ export default function HubView({
             <HomeBasePreview profileHref={profileHref} />
           </Box>
         </Box>
+      </HubSection>
+
+      <HubSection
+        id='hub-flyers'
+        title='Flyers'
+        description='Each opens as a PDF in a new tab, to print or share from your phone.'
+      >
+        <HubFlyers />
       </HubSection>
 
       <HubSection

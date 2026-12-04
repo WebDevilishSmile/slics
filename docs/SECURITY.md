@@ -891,6 +891,11 @@ Safari in standalone (installed) mode — the PWA path is the one nobody checks.
   break a phone testing over the LAN.
 - **Preview deployments only:** the Vercel toolbar's origins (`vercel.live` and friends).
 - `poweredByHeader: false` went in with it (#30).
+- **One exception (2026-12-04):** `/api/flyers/[key]` gets every header but the CSP. It
+  serves the printed flyers' PDFs to the super admin to open and print from a phone, and a
+  PDF served with `object-src 'none'` is a blocked plugin in Chrome and Safari. The route
+  is super admin only and serves only the app's own files from `docs/print/`, named in
+  `lib/flyers.js`.
 
 Checked on a production build on `localhost`: the headers are on every response,
 including the middleware's redirects. `/`, `/privacy`, `/terms` and `/about` load in

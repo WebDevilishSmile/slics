@@ -26,10 +26,6 @@ Built and live, waiting on a check or a step only Tiago can do.
       most often BAYNJ). Watch Home buildings on `/admin/super` fill in, check each
       building under Added by drivers, and see the `/home` card on a real driver's phone
 
-- [ ] **Your turn** (built 2026-11-15, `coverUpNext`): on Thu 11/19, check that `push-log`
-      has `coverUpNext` rows with no failures, nobody is told twice, and a push comes one
-      to two minutes after the previous driver's pick; send yourself the sample from
-      `/admin/super/notifications` first (`PUSH-NOTIFICATIONS.md` → "Up next" → Verifying)
 - [ ] **Jobs page** (`/jobs`, built 2026-11-14, admins only): try it on a phone and a wide
       screen, then go through the rollout checklist before turning on "Jobs for verified
       drivers" (`JOBS-PAGE.md` → Verifying)
@@ -44,11 +40,6 @@ Built and live, waiting on a check or a step only Tiago can do.
       `/covers` on a phone, check the push, the menu badge, the `/admin` banner and
       `/admin/cover/reports`, then Delete it (`COVER-BIDDING.md` → "Reference only and
       cover reports")
-- [ ] **W/E 12/05's bid day falls on Thanksgiving** (Thu 11/26, the default): ask dispatch
-      which day it moves to and set it on `/admin/cover/jobs` before then. No week has
-      been moved yet, so it's also the last check of Covers notifications: `/covers` and
-      the reminders should follow, and `admin_audit` get `coverBidDay.set`
-      (`PUSH-NOTIFICATIONS.md` → "Verifying stage 3")
 - [ ] **Password reset:** on a phone, open an admin-made link for a test account, and an
       emailed reset sent to a password account (the 2026-10-12 test went to a Google
       account) (`archive/PASSWORD-RESET.md` → "Verifying")

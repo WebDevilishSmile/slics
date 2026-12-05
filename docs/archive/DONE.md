@@ -96,6 +96,10 @@
 
 The original ask is quoted in `COVER-BIDDING.md` → "Why".
 
+- [x] **W/E 12/05's bid day fell on Thanksgiving** (Thu 11/26): moved to Fri 11/27 on
+      `/admin/cover/jobs` on 11/25, the last check of Covers notifications (closed
+      2026-12-05: `admin_audit` has the `coverBidDay.set` row, and Your turn fired on
+      11/27, the moved day)
 - [x] Add some sorting and filtering logic to the covers page, including sorting by the
       new hours for week data (done 2026-11-19: Sort & filter above the jobs sorts by job
       number, week hours or start time and shows open jobs only or jobs that work chosen
@@ -150,6 +154,9 @@ The original ask is quoted in `COVER-BIDDING.md` → "Why".
 
 ## Push notifications (`PUSH-NOTIFICATIONS.md`)
 
+- [x] **Your turn** (built 2026-11-15, `coverUpNext`): check `push-log` on bid day
+      (closed 2026-12-05: it fired on 11/19, 11/27, 12/3 and 12/4, 16 pushes to 21
+      devices with no failures)
 - [x] **Sheet digests** (built 2026-11-11): deploy, check the cron's first run says
       `baseline` for the three sheet kinds, then watch dispatch's edits arrive as one push
       after they stop (checked 2026-11-13: the three `sheet:` markers are in

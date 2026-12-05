@@ -250,7 +250,7 @@ export default function SlicDocuments({ slicId, documents: initial = [] }) {
     <Box sx={{ width: '100%', maxWidth: theme.layout.width.field, mt: 4, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Typography variant='subtitle1'>Maps &amp; documents</Typography>
       <Typography variant='body2' color='text.secondary'>
-        Photos or PDFs drivers see with the directions, such as a railyard map. They&apos;re the
+        Photos or PDFs drivers see on the SLIC&apos;s card, such as a railyard map. They&apos;re the
         same from any hub. Never a photo with a gate code on it.
       </Typography>
 

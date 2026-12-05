@@ -7,8 +7,9 @@ import { Box, Button, Dialog, DialogContent, IconButton, Typography } from '@mui
 import { softPressSx, softRaised, softRaisedSmall } from '@/components/utility/soft';
 
 // A photo full screen: as large as the screen allows, with "Open full size"
-// for pinch-zooming in the browser's own viewer.
-function PhotoViewer({ doc, onClose }) {
+// for pinch-zooming in the browser's own viewer. The card's row opens it
+// straight away for a SLIC with one photo (home/SlicDocumentsRow.jsx).
+export function PhotoViewer({ doc, onClose }) {
   return (
     <Dialog open onClose={onClose} fullScreen slotProps={{ paper: { sx: { borderRadius: 0 } } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1 }}>
@@ -42,19 +43,17 @@ function PhotoViewer({ doc, onClose }) {
   );
 }
 
-// A SLIC's photos and PDFs in the directions sheet (docs/SLIC-DIRECTIONS.md,
-// stage 3): photos as tiles that open full screen, PDFs as buttons that open
-// in a new tab. `documents` is toDriverDocument's shape.
+// A SLIC's photos and PDFs in their sheet (directions/SlicDocumentsSheet.jsx,
+// docs/SLIC-DIRECTIONS.md stage 3): photos as tiles that open full screen,
+// PDFs as buttons that open in a new tab. `documents` is toDriverDocument's
+// shape. The sheet's title names them, so the list has no heading of its own.
 export default function SlicDocumentsList({ documents }) {
   const [viewing, setViewing] = useState(null);
   const photos = documents.filter((doc) => doc.kind === 'image');
   const pdfs = documents.filter((doc) => doc.kind === 'pdf');
 
   return (
-    <Box component='section' aria-labelledby='slic-documents' sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-      <Typography id='slic-documents' variant='h6' component='h3'>
-        Maps &amp; documents
-      </Typography>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
 
       {photos.length > 0 && (
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(9rem, 1fr))', gap: 1.5 }}>

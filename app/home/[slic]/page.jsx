@@ -6,7 +6,7 @@ import Title from '@/components/slic/Title';
 import { getSlicByNumSlic } from '@/lib/db/slics';
 import { getCommentsBySlic } from '@/lib/db/comments';
 import { getRoute } from '@/lib/db/slicRoutes';
-import { getSlicDocuments } from '@/lib/db/slicDocuments';
+import { documentSummary, getSlicDocuments } from '@/lib/db/slicDocuments';
 import { toDriverSlic } from '@/lib/serializers';
 
 export default async function SlicPage({ params }) {
@@ -38,7 +38,13 @@ export default async function SlicPage({ params }) {
 
   return (
     <PageContainer>
-      <Title slic={toDriverSlic(slicData, { hasRoute: Boolean(route), hasDocuments: documents.length > 0 })} commentsCount={commentsCount} />
+      <Title
+        slic={toDriverSlic(slicData, {
+          hasRoute: Boolean(route),
+          documents: documentSummary(documents.length, documents[0]),
+        })}
+        commentsCount={commentsCount}
+      />
     </PageContainer>
   );
 }

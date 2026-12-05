@@ -23,7 +23,9 @@ function SlicDisplay({ commentsCount, loading, expectsSlic, slic, user }) {
     <SlicDetailsContainer>
       <TitleAddress slic={slic} />
       <SlicActions slic={slic} commentsCount={commentsCount} showTips />
-      {!slic.hasRoute && !slic.arrival && !slic.hasDocuments && <AddDirections key={`add-${slic.numSlic}`} slic={slic} />}
+      {/* No Directions tile, so no sheet with "Add directions" in it: offer it
+          here. Photos and PDFs don't count, since they're a row of their own. */}
+      {!slic.hasRoute && !slic.arrival && <AddDirections key={`add-${slic.numSlic}`} slic={slic} />}
       <EditSlicLink slic={slic} user={user} />
       <ReportSlic key={slic.numSlic} slic={slic} />
     </SlicDetailsContainer>

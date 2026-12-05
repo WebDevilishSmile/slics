@@ -23,8 +23,8 @@ Each item says where the code lives. Run `npm run build` (in a scratch copy, nev
   `/admin/routes`, and the sheet opens on a safety note. Deployed, `db:indexes` run. Left:
   one real suggestion filed and decided on the live site.
 - **Stage 3 is live (2026-11-12):** photos and PDFs such as a railyard map on the edit page,
-  in the directions sheet and on the print page. Deployed, `db:indexes` run. Left: the
-  first real railyard map.
+  on the card (a row under its tiles since 2026-12-05; they were in the directions sheet)
+  and on the print page. Deployed, `db:indexes` run. Left: the first real railyard map.
 - **Stage 4 is on hold (2026-11-12),** Tiago's call. Nothing of it is built; its plan
   stays below for when it's picked back up (`TODOS.md` → Waiting).
 
@@ -296,7 +296,7 @@ height, bytes, sortOrder, uploadedBy, created_at }`.
       with a title, rename, reorder, remove.
 - [x] **Driver:**
   - documents are listed in the Directions sheet, or behind a "Maps & docs" tile when
-    there's no route;
+    there's no route (moved to a row on the card on 2026-12-05, below);
   - images show inline (`img-src` already allows the Blob host) and open full screen to
     zoom;
   - PDFs open in a new tab.
@@ -322,6 +322,24 @@ height, bytes, sortOrder, uploadedBy, created_at }`.
   photo… or a PDF"), an empty title refused; the sheet's Maps & documents, the full-screen
   photo, the printout; rename, move up, remove; history lines "Document added / renamed /
   removed".
+
+**Moved to the card (2026-12-05),** Tiago's call: at the bottom of the Directions sheet,
+after the safety note, the steps and "Getting in", nobody looking for a railyard map found
+it, and both documents on production then sat on SLICs with a route or arrival notes.
+
+- **A row under the card's tiles** (`home/SlicDocumentsRow.jsx`), only on a SLIC that has
+  documents. A fourth tile didn't fit a phone (about 64 px each at 390 px; "Directions"
+  alone needs about 80 in Montserrat). One document is named by its title and opens
+  straight away: a photo full screen (`PhotoViewer`, exported from
+  `directions/SlicDocumentsList.jsx`), a PDF in a new tab. Several read "Maps & docs · N"
+  and open their own sheet (`directions/SlicDocumentsSheet.jsx`, loaded when opened, with
+  Print).
+- **No call per lookup:** `getDocumentSummaries()` replaces `getDocumentNumSlics()`, still
+  one query per lookup page, and returns each SLIC's count and first document (title,
+  kind, url, size), which `toDriverSlic` sends as `documentSummary` beside `hasDocuments`.
+- **The Directions sheet** is the route and arrival notes only, and its tile shows only
+  for those; a SLIC with only documents shows "Add directions" under the card again.
+  Print stays in both sheets, and the print page is unchanged.
 
 ## Stage 4 — The approved route in the maps app (on hold)
 

@@ -1,7 +1,7 @@
 import { getCommentsBySlic } from '@/lib/db/comments';
 import { countSlicViews } from '@/lib/db/slicViews';
 import { getRouteNumSlics } from '@/lib/db/slicRoutes';
-import { getDocumentNumSlics } from '@/lib/db/slicDocuments';
+import { getDocumentSummaries } from '@/lib/db/slicDocuments';
 import { toDriverSlics } from '@/lib/serializers';
 import { CREATOR_VIEW_COUNT, countCreatorTips, creatorTips } from '@/lib/creatorData';
 
@@ -34,14 +34,15 @@ async function routeNumSlics() {
   }
 }
 
-// Which SLICs have photos or PDFs (docs/SLIC-DIRECTIONS.md, stage 3). Same
-// rule: without them the card just doesn't offer them.
-async function documentNumSlics() {
+// Which SLICs have photos or PDFs, and the first one's title (docs/SLIC-DIRECTIONS.md,
+// stage 3), for the row under the card's tiles. Same rule: without them the
+// card just doesn't offer them.
+async function documentSummaries() {
   try {
-    return await getDocumentNumSlics();
+    return await getDocumentSummaries();
   } catch (error) {
     console.error('Error listing documents for the lookup page:', error);
-    return new Set();
+    return new Map();
   }
 }
 
@@ -91,7 +92,7 @@ export default async function SlicLookupPage({
     slic ? getCommentsBySlic(slic).then((comments) => comments.length) : 0,
     lookupCount(user.id),
     routeNumSlics(),
-    documentNumSlics(),
+    documentSummaries(),
   ]);
 
   return (

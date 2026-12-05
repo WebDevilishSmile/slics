@@ -341,8 +341,9 @@ export const HELP_SECTIONS = [
         notes: [
           <>Read the steps before you pull out, or while you&apos;re stopped.</>,
           <>
-            Some SLICs have photos or PDFs too, such as a railyard map, under
-            Maps &amp; documents. Tap a photo to see it full screen.
+            Some SLICs have photos or PDFs too, such as a railyard map: a row
+            under the card&apos;s buttons, named after it. Tap it to open it,
+            a photo full screen.
           </>,
           <>
             Know a better way? Tap <Tap>Suggest a change</Tap> in the

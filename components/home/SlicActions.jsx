@@ -26,11 +26,16 @@ import { COMMENTS_SECTION_ID, MAP_ROUTE_NOTE, slicPdfHref } from '@/constants';
 
 import { softPressSx, softRaised } from '@/components/utility/soft';
 import DirectionsSheet from '@/components/directions/DirectionsSheet';
+import SlicDocumentsRow from '@/components/home/SlicDocumentsRow';
 
 const MAPS_APPS = { google: 'Google Maps', apple: 'Apple Maps' };
 
-// A secondary action: icon over label, a third of the row, 56px tall. A soft
-// raised tile (utility/soft.js) that presses in while it's held.
+// The tiles' height, which the documents row under them shares: 65px, what an
+// icon over a label already made them, so the two line up.
+const TILE_HEIGHT = '4.0625rem';
+
+// A secondary action: icon over label, a third of the row. A soft raised tile
+// (utility/soft.js) that presses in while it's held.
 function ActionButton({ icon, label, ...props }) {
   return (
     <Button
@@ -39,7 +44,7 @@ function ActionButton({ icon, label, ...props }) {
         softPressSx,
         {
           flex: 1,
-          minHeight: '3.5rem',
+          minHeight: TILE_HEIGHT,
           flexDirection: 'column',
           gap: 0.5,
           borderRadius: 4,
@@ -61,7 +66,8 @@ function ActionButton({ icon, label, ...props }) {
 // something. Directions opens the route as text and the arrival notes
 // (docs/SLIC-DIRECTIONS.md); a SLIC with neither keeps its PDF tile. Tips
 // needs the comments section on the page, so callers without one leave
-// `showTips` off.
+// `showTips` off. A SLIC's photos and PDFs (a railyard map) are a full-width
+// row under the tiles (home/SlicDocumentsRow.jsx), only when it has some.
 function SlicActions({ slic, commentsCount = 0, showTips = false }) {
   // The device's maps app, shared with pinned spots on tips (hooks/useMapsApp.js).
   const { mapsApp, chooseMapsApp, isAppleDevice } = useMapsApp();
@@ -74,10 +80,9 @@ function SlicActions({ slic, commentsCount = 0, showTips = false }) {
   const tipTotal = tips?.total ?? commentsCount;
   const newTips = tips?.newCount ?? 0;
 
-  // The tile opens the sheet: the route and arrival notes ("Directions"), or
-  // only photos and PDFs ("Maps & docs").
-  const hasDirections = Boolean(slic.hasRoute || slic.arrival || slic.hasDocuments);
-  const directionsLabel = slic.hasRoute || slic.arrival ? 'Directions' : 'Maps & docs';
+  // The tile opens the route and arrival notes. Photos and PDFs have their
+  // own row, so a SLIC with only those has no Directions tile.
+  const hasDirections = Boolean(slic.hasRoute || slic.arrival);
   const pdfHref = hasDirections ? null : slicPdfHref(slic);
   const canCall = slic.type === 'center' && slic.phone;
 
@@ -173,7 +178,7 @@ function SlicActions({ slic, commentsCount = 0, showTips = false }) {
           {hasDirections && (
             <ActionButton
               icon={<DirectionsOutlined />}
-              label={directionsLabel}
+              label='Directions'
               onClick={() => setDirectionsOpen(true)}
               aria-haspopup='dialog'
             />
@@ -210,6 +215,8 @@ function SlicActions({ slic, commentsCount = 0, showTips = false }) {
           )}
         </Box>
       )}
+
+      <SlicDocumentsRow slic={slic} minHeight={TILE_HEIGHT} />
 
       {directionsOpen && (
         <DirectionsSheet slic={slic} onClose={() => setDirectionsOpen(false)} />

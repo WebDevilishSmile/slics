@@ -372,8 +372,8 @@ hands-free.
 - **Voice commands** ("next", "repeat"), Android-only and experimental: the Web Speech
   API's recognition, behind a switch, with `microphone=(self)` in the Permissions-Policy.
   Only if Read aloud and stage 4 leave a real need.
-- Retire the PDF tile once every imported route is checked. Retiring the Supabase bucket
-  stays its own item (`TODOS.md` → Housekeeping).
+- Retire the PDF tile once every imported route is checked. The app stopped reading the
+  Supabase bucket on 2026-12-05; deleting it is its own item (`TODOS.md` → Housekeeping).
 - Take the unused `slics.directions` out of the edit route's allow-list.
 
 ## Verifying

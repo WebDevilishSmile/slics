@@ -388,6 +388,10 @@ sign in process should be in the /sign-in page.
 
 ## Housekeeping
 
+- [x] retire the `slic.pdf` fallback to the Supabase bucket (2026-12-05: re-checked that all
+      65 SLICs with the flag have a Blob `pdfUrl`; `slicPdfHref` reads `pdfUrl` only, and
+      `LEGACY_PDF_BASE_URL`, `legacyPdfUrl`, `pdfs:migrate` and `pdfs:rollback` are gone).
+      Deleting the bucket itself is in `TODOS.md` → Housekeeping
 - [x] **Due since 2026-11-12:** make the `/whip-it-in-and-out` redirect `permanent: true`
       (`next.config.mjs`) (2026-12-05: a 308 now)
 - [x] **Due since 2026-10-22:** delete the 12 old-path API alias files and their mention in

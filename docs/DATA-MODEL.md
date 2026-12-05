@@ -51,7 +51,7 @@ and another hub's are prefixed (`hubKey`, `lib/hubScope.js`).
 
 | Collection | Holds | Keyed by | Written by | Personal data | Goes away when |
 |---|---|---|---|---|---|
-| `slics` | One destination: type (center/customer), `numSlic`, `alphaSlic`, name, phone, address, `pdfUrl` (or legacy `pdf: true`), `arrival` (plain-text arrival notes, gates, doors, check-in, shared by every hub, since 2026-11-12, `SLIC-DIRECTIONS.md`) | `_id`; `numSlic` (indexed, not unique) | `lib/db/slics.js` (`createSlic`, `updateSlic`, `deleteSlic`) | `createdBy`/`updatedBy` admin stamps (`{ id, name, email }`) | Admin deletes it (hard delete; its comments, history and views stay, see `SECURITY.md` #18) |
+| `slics` | One destination: type (center/customer), `numSlic`, `alphaSlic`, name, phone, address, `pdfUrl` (65 rows still carry the legacy `pdf: true` from the Supabase bucket; nothing reads it since 2026-12-05), `arrival` (plain-text arrival notes, gates, doors, check-in, shared by every hub, since 2026-11-12, `SLIC-DIRECTIONS.md`) | `_id`; `numSlic` (indexed, not unique) | `lib/db/slics.js` (`createSlic`, `updateSlic`, `deleteSlic`) | `createdBy`/`updatedBy` admin stamps (`{ id, name, email }`) | Admin deletes it (hard delete; its comments, history and views stay, see `SECURITY.md` #18) |
 | `slic_history` | Audit trail: `{ slicId, numSlic, action, changes: [{ field, from, to }], user, timestamp }`. `action` is `created`, `updated` or (since 2026-10-16) `deleted`, whose `changes` list every field the SLIC had (`to: null`), so a mistaken delete can be put back by hand | `slicId`, `numSlic` | `lib/db/slicHistory.js`, only through `createSlic`/`updateSlic`/`deleteSlic` | Admin or dispatcher stamp (id, name, email; a dispatcher's browser gets names only, `STAFF-ROLES.md`) | Never |
 | `comments` | Driver tips and replies: `content`, `format` (`'text'`, or missing for old Tiptap HTML; the conversion script keeps the original in `content_html` with `htmlConvertedAt`), `numSlic`, `userId`, `parentId`, vote arrays, optional `pin`, `deleted` placeholder | `numSlic` + `upVotes` index | `lib/db/comments.js` | Author id, voter ids (never sent to other drivers) | Author deletes it (a placeholder stays while it has replies); account deletion |
 | `slicViews` | One row per lookup: `{ userId, numSlic, viewedAt }`, plus optional `note`/`noteUpdatedAt` and `hidden`/`hiddenAt` | `userId` + `viewedAt` index | `lib/db/slicViews.js` (`recordSlicView` skips a repeat within 30 min) | Who looked up what, and when | Account deletion. No TTL (`SECURITY.md` #21). "Remove from history" only hides a row |
@@ -122,8 +122,9 @@ See `ON-CALL-SHEET-SYNC.md` for how these are filled.
   super admin's browser on `/admin/super/email` (`POST /api/emails/attachments`), read back
   when the email is sent and deleted once Resend takes it; the daily cron deletes any older
   than a day (`lib/emailAttachments.js`). `lib/blob.js` is the only module that talks to it.
-- **Supabase bucket (legacy):** older PDFs at a predictable `<alphaSlic>.pdf` URL, used
-  only when a SLIC has `pdf: true` and no `pdfUrl`. It goes away when the migration finishes.
+- **Supabase bucket (legacy):** older PDFs at a predictable `<alphaSlic>.pdf` URL. Every
+  one was copied to Vercel Blob, and the app stopped linking to it on 2026-12-05; the
+  bucket itself stays until Tiago deletes it.
 - **The ON CALL SHEET:** read only, never written. Its id lives in `ON_CALL_SHEET_ID`.
 - **Browser storage (per device, not reliable):** recent lookups, the tips "new since last
   visit" marks, the comment-prompt state, the tip cycle position, the install-nudge

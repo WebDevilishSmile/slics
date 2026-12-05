@@ -66,7 +66,7 @@ be a setup task on `/admin/super`, not a fork of the code.
   Vercel preview deployment), Vercel's **Preview** environment gets its own `MONGODB_URI`
   pointing at the dev database (`DEV-DATABASE.md`). Until then the branch stays local.
 - **Data changes are additive and reversible.** Each one is a script with `--dry-run` and
-  `--undo`, like `pdfs:migrate` / `pdfs:rollback`. It runs on the dev database first, and on
+  `--undo`, like `hub:backfill`. It runs on the dev database first, and on
   production only when its stage is merged.
 - **A missing `hubId` means BETPA.** Readers go through `hubFilter(hubId)`, which for
   the default hub also matches docs with no `hubId`. Old docs, and a rolled-back deploy
@@ -203,8 +203,8 @@ What happens when BETPA and ALLPA both run to the same SLIC.
     `numSlic`), made from BETPA's PDFs by `npm run routes:import`. The old route PDFs are
     still on `slics.pdfUrl`, which is shared; stage 2 moves them under the hub, or retires
     them where a text route has replaced them, by a script with `--dry-run` and `--undo`.
-    Until it runs, `slicPdfHref` keeps reading `slic.pdfUrl`, and the Supabase fallback
-    stays (`CLAUDE.md`, Vercel Blob).
+    Until it runs, `slicPdfHref` keeps reading `slic.pdfUrl` (the Supabase fallback went
+    on 2026-12-05).
   - Shared, too: a SLIC's photos and PDFs about the place itself, like a railyard map
     (`slic-documents`), and its arrival notes (`slics.arrival`).
 - **Two hubs editing one SLIC.** Any admin of a hub whose list has it can edit the shared

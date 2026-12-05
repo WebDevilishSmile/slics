@@ -35,26 +35,13 @@ export const COVER_BID_MONTHS_BACK = 12;
 // client trees under the page, so a shared id beats threading a ref through.
 export const COMMENTS_SECTION_ID = 'comments';
 
-// Where slic PDFs lived before Vercel Blob: a public Supabase Storage bucket
-// with one `<alphaSlic>.pdf` per slic, flagged by the legacy `slic.pdf` boolean.
-// Still read by slicPdfHref below as a fallback for any slic without a
-// `pdfUrl`, and by the migration/rollback scripts. Remove once every slic has
-// been migrated and the bucket is retired.
-export const LEGACY_PDF_BASE_URL =
-  'https://ndjeljyamsbvaibhgjmk.supabase.co/storage/v1/object/public/Customer%20Center%20Directions';
-
-export function legacyPdfUrl(alphaSlic) {
-  if (!alphaSlic) return null;
-  return `${LEGACY_PDF_BASE_URL}/${String(alphaSlic).toLowerCase()}.pdf`;
-}
-
-// The directions PDF link for a slic, or null when it has none (the PDF button
-// in home/SlicActions.jsx is hidden then). `pdfUrl` (Vercel Blob) wins. Any
-// slic not yet migrated still carries the legacy `pdf` boolean, which meant "a
-// <alphaSlic>.pdf exists in the old Supabase bucket", so keep honoring it and
-// no link breaks mid-migration.
+// The directions PDF link for a slic (Vercel Blob), or null when it has none
+// (the PDF button in home/SlicActions.jsx is hidden then). Until 2026-12-05 a
+// slic with only the legacy `pdf: true` flag fell back to the old Supabase
+// bucket; every slic with a PDF had `pdfUrl` by 2026-11-13, so the fallback
+// went. The flag is still on those 65 rows and nothing reads it.
 export function slicPdfHref(slic) {
-  return slic.pdfUrl || (slic.pdf ? legacyPdfUrl(slic.alphaSlic) : null);
+  return slic.pdfUrl || null;
 }
 
 // Upload cap for slic PDFs, checked in both slicForm/PdfUpload.jsx and the

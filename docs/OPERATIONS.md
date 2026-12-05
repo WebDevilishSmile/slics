@@ -119,8 +119,6 @@ production.
 | `npm run password:reset-link -- <email> --dry-run` | Prints a one-time reset link (24 hours) for a password account, including the ones `/admin/users` won't make one for: a super admin's, your own (`PASSWORD-RESET.md`) | Drop `--dry-run` to make it; `-- <email> --origin http://localhost:3000` for a local server; logged in `admin_audit` with no actor |
 | `npm run comments:to-text -- --dry-run` / `-- --undo` | Converts the old Tiptap HTML tips to plain text (`SECURITY.md` #2) | Drop `--dry-run` to write; keeps the HTML in `content_html`; `--undo` restores it except on comments edited since |
 | `npm run bmc:import -- <file> --dry-run` / `-- --undo` | Imports Buy Me a Coffee history pulled with the `buymeacoffee` MCP tools into `bmc-events` (`BMC-SUPPORT.md`) | Drop `--dry-run` to write; re-runs insert nothing; `--undo` deletes only imported rows |
-| `npm run pdfs:migrate -- --dry-run` | Copies legacy Supabase PDFs to Vercel Blob and sets `pdfUrl` | Drop `--dry-run` to write |
-| `npm run pdfs:rollback -- --dry-run` | Reverses the migration's `pdfUrl` writes | The undo for the above |
 | `npm run icons:generate` | Rebuilds every app icon and `app/favicon.ico` from `public/slics-icon.svg` | Never hand-edit the icons |
 | `npm run lint:dead` | knip: unused files, exports and dependencies | |
 

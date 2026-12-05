@@ -25,7 +25,7 @@ that…".
 lookups/day). There is no test suite. `npm run build` after every change; for anything
 touching sign-in or sessions, test both the Google and the email/password path on a phone
 before pushing. Prefer additive, reversible changes with a dry-run — the pattern
-`scripts/migratePdfsToBlob.mjs` already follows.
+`scripts/backfillHubId.mjs` already follows.
 
 ---
 
@@ -50,7 +50,7 @@ names what's left.
 | 10 | Partly | `drivers/[id]` writes only name, employee ID, seniority date and phone, validated (`validateDriverFields`, 2026-10-10). `updateSlic` is left. (`cover/[position]` was deleted 2026-10-10 with the manual cover list.) |
 | 11 | Partly | Newer routes (tips, places, place comments, history notes, the sheet routes) validate their bodies. The older routes listed in #11 weren't re-checked one by one. |
 | 12 | Partly | Step 1 shipped 2026-10-10: `next.config.mjs` sends a CSP (scripts still `'unsafe-inline'`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options: DENY` on every response; checked on the live site for blocked loads (signed-in pages, Google sign-in, the iPhone app) by 2026-11-13. **Left:** step 2, nonces instead of `'unsafe-inline'` in `script-src`. |
-| 13 | Open | Blob uploads are `access: 'public'`, and the Supabase fallback is still live (migration in progress, per `CLAUDE.md`). As of 2026-11-13 every SLIC with a PDF has `pdfUrl`, so the fallback and the bucket can go (`TODOS.md` → Housekeeping). |
+| 13 | Partly | 2026-12-05: step 1's code is done: the Supabase fallback, the migration and rollback scripts and the bucket's hard-coded address are gone (every SLIC with a PDF had `pdfUrl` by 2026-11-13). **Left:** delete the bucket itself (Tiago, `TODOS.md` → Housekeeping), then steps 2–3: Blob uploads are still `access: 'public'`. |
 | 14 | Mostly done | 2026-10-10 (`BMC-SUPPORT.md` stage 1): constant-time compare, replay protection (unique hash of the body in `bmc-events`), case-insensitive email match then change by `_id`, IP rate limit, no emails in logs. **Left:** a freshness check (payload timestamp unknown), an `admin_audit` row (#17). Run `npm run db:indexes` for the unique index. 2026-10-28: a membership flips only on an account that confirmed the email or signs in with Google (#8 step 4); otherwise it waits in the event and applies once the email is confirmed. |
 | 15 | Partly | The new sheet collections have unique indexes (`cover-bid-picks.weekEnding`, `sheet-jobs.jobName`). `drivers.employeeId` and `drivers.sheetKey` do since 2026-10-10. `users.email` and `slics.numSlic` still don't. |
 | 16 | Open | — |
@@ -923,7 +923,8 @@ and both stores serve them to anyone with the URL:
   public forever, and there is no way to revoke it short of re-uploading.
 
 **Fix:**
-1. Finish the migration (`npm run pdfs:migrate`), verify every slic has `pdfUrl`, delete
+1. (Code done 2026-12-05; the bucket is still to delete.) Finish the migration
+   (`npm run pdfs:migrate`), verify every slic has `pdfUrl`, delete
    the Supabase bucket, remove `LEGACY_PDF_BASE_URL`/`legacyPdfUrl`/`utils/pdfs.js` and
    the `slic.pdf` fallback in `PdfLink.jsx` (the CLAUDE.md note about the fallback is the
    reminder for this step). Also drop the hard-coded Supabase project ref from the code.

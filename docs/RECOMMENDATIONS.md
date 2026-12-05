@@ -336,8 +336,6 @@ A short list under `/admin` that turns maintenance into a checklist:
 
 - Hub SLICs with no PDF;
 - SLICs with no phone;
-- SLICs with no PDF, or only a legacy Supabase PDF (migration progress, so you know when
-  the fallback can go);
 - SLICs not updated in a year;
 - the most-viewed SLICs with no tips;
 - duplicate `numSlic` or `alphaSlic`. That's also the precondition for the unique indexes

@@ -131,7 +131,7 @@ Every page under it checks `isSuperAdmin` before reading, and every route is `re
 
 ### API routes
 
-Paths are a plural collection with an `[id]` item segment (`/api/slics`, `/api/slics/[id]`, `/api/comments/[id]/vote`; `docs/archive/STRUCTURE.md` #29), and multi-word segments are kebab-case (`/api/cover-bid-jobs`, `track-view`; #30). The signed-in driver's own routes are under `/api/users/me/` (#31). `app/api/newSlic`, `slic/[id]` (and `/pdf`), `comment`, `coverBidJob/[id]`, `coverBidJobs/**` and `user/**` are only aliases that re-export the new handlers, kept so an app opened before the 2026-10-08 renames keeps working. Never call them from new code; they'll be deleted.
+Paths are a plural collection with an `[id]` item segment (`/api/slics`, `/api/slics/[id]`, `/api/comments/[id]/vote`; `docs/archive/STRUCTURE.md` #29), and multi-word segments are kebab-case (`/api/cover-bid-jobs`, `track-view`; #30). The signed-in driver's own routes are under `/api/users/me/` (#31). The old camelCase and singular paths (`newSlic`, `slic/[id]`, `comment`, `coverBidJob(s)`, `user/**`) were aliases until 2026-12-05 and are gone: don't bring them back.
 
 Standard shape for `app/api/**/route.js` (see `app/api/slics/[id]/route.js`, `app/api/comments/route.js`):
 1. `requireUser()` / `requireArea('<area>')` / `requireSuperAdmin()` from `lib/authz.js` first, for every method.

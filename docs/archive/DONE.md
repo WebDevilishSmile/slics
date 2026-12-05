@@ -388,6 +388,9 @@ sign in process should be in the /sign-in page.
 
 ## Housekeeping
 
+- [x] **Due since 2026-10-22:** delete the 12 old-path API alias files and their mention in
+      `CLAUDE.md` → "API routes" (`archive/STRUCTURE.md` #29) (2026-12-05: nothing in the
+      app called them)
 - [x] reorganize `docs/` (2026-11-13): the finished plans (`COVER-JOB-HIDING`,
       `PASSWORD-RESET`, `STAFF-ROLES`, `SUPER-ADMIN-HUB`, `BMC-SUPPORT`) moved to
       `archive/`, the flyers and the sheet conventions to `print/`, the Apps Script guide

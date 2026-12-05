@@ -46,3 +46,9 @@ The how-to videos posted on the app's Instagram, [@slics_app](https://www.instag
 
 - url: https://www.instagram.com/reel/DfwwtT-Ao3B/
 - On /help: Post a tip (`#post-tip`)
+
+## Turn on Alerts
+
+- url: https://www.instagram.com/reel/DfxBbbCAmBG/
+- On /help: not linked yet. The closest guide is Get a notification when someone replies
+  (`#notifications`), shown only while notifications are open to every driver

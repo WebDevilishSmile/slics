@@ -154,6 +154,11 @@ The original ask is quoted in `COVER-BIDDING.md` → "Why".
 
 ## Push notifications (`PUSH-NOTIFICATIONS.md`)
 
+- [x] Changing your password (or a reset) signs you out everywhere, but the account's
+      `push-subscriptions` rows stay, so a device signed out that way keeps getting its
+      pushes until someone signs in on it (found 2026-10-14; fixed 2026-12-05: the rows
+      are deleted wherever `sessionVersion` is bumped, and a password sign-in saves the
+      device back, `PUSH-NOTIFICATIONS.md` → 2.4)
 - [x] **Your turn** (built 2026-11-15, `coverUpNext`): check `push-log` on bid day
       (closed 2026-12-05: it fired on 11/19, 11/27, 12/3 and 12/4, 16 pushes to 21
       devices with no failures)

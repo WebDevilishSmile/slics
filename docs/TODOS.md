@@ -10,11 +10,6 @@ with the detail. Items move **Inbox → Ideas → Next → Now → done**, and a
 
 <!-- Add anything here, any wording. -->
 
-- Changing your password (or a reset) signs you out everywhere, but the account's
-  `push-subscriptions` rows stay, so a device signed out that way keeps getting its
-  pushes until someone signs in on it. Delete them where `sessionVersion` is bumped?
-  (found 2026-10-14 building Push stage 2, `PUSH-NOTIFICATIONS.md` → 2.4)
-
 ---
 
 ## Now

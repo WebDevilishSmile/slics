@@ -358,6 +358,16 @@ off. Where the build differs from this plan:
 - [x] `profile/DeleteAccountDialog.jsx`: call the same helper before `signOut`. The server
       already deletes the rows, so this only unregisters the worker on that device.
 - The helper never calls `register()`. When a device has no registration, it does nothing.
+- [x] **Being signed out everywhere turns every device off** (2026-12-05, from the inbox
+      of 2026-10-14). A password reset or change, or a Google sign-in that removes an
+      unconfirmed password, bumps `sessionVersion` and ends every session, but those
+      devices never ran `turnOffThisDevice`, so they kept getting the account's pushes on
+      the lock screen until someone signed in there. Now the same update deletes all the
+      account's rows (`endUserPushSubscriptions`, `lib/db/pushSubscriptions.js`, which
+      never throws). The browser keeps its subscription, so the driver's own device comes
+      back on their next password sign-in (`resaveThisDevice`, `lib/pushDevice.js`, called
+      by `signIn/SignInPanel.jsx`, quiet and never awaited) or when they open `/profile`.
+      A Google sign-in has no such hook: that device waits for `/profile`.
 
 ### 2.5 Discovery
 

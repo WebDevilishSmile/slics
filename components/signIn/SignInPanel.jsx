@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 
 import { ACCOUNT_NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/constants';
+import { resaveThisDevice } from '@/lib/pushDevice';
 import { withViewTransition } from '@/lib/viewTransition';
 import PasswordField from '@/components/form/PasswordField';
 import AnimatedHeight from '@/components/utility/AnimatedHeight';
@@ -148,6 +149,9 @@ export default function SignInPanel({ google, returnTo }) {
           text: 'That email and password don’t match. If you joined with Google, use Continue with Google above.',
         });
       } else {
+        // A password change or reset deleted this device's push row; put it
+        // back now that the session is new. Not awaited: it never blocks.
+        resaveThisDevice();
         router.push(returnTo);
         router.refresh();
       }

@@ -154,9 +154,6 @@ Detail in `SECURITY.md`; its "Status" table says what's left of each, in this or
 
 ## Housekeeping
 
-- [ ] **Due since 2026-11-12:** make the `/whip-it-in-and-out` redirect `permanent: true`
-      (`next.config.mjs`). The Places "New" label ended by itself on 2026-11-12 (a date on
-      `/admin/super/features`)
 - [ ] **Ready:** retire the Supabase bucket and the `slic.pdf` fallback: every SLIC with a
       PDF has `pdfUrl` (checked 2026-11-13). `CLAUDE.md` → "External integrations"; closes
       part of `SECURITY.md` #13

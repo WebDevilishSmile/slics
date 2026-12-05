@@ -91,12 +91,12 @@ const nextConfig = {
   },
   // Renamed routes, so a bookmarked old link still lands (the query string,
   // e.g. ?slic=, carries over). /whip-it-in-and-out became /places on
-  // 2026-10-12; it stays a temporary redirect for its trial period, so a
-  // revert isn't stuck behind a browser-cached 308.
+  // 2026-10-12, and its redirect is permanent since 2026-12-05, once the
+  // trial was over.
   async redirects() {
     return [
       { source: '/all', destination: '/hubs', permanent: true },
-      { source: '/whip-it-in-and-out', destination: '/places', permanent: false },
+      { source: '/whip-it-in-and-out', destination: '/places', permanent: true },
       // The admins' read-only job list, folded into /covers on 2026-10-12.
       // Temporary while Covers is tested.
       { source: '/cover-bid-jobs', destination: '/covers', permanent: false },

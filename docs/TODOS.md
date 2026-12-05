@@ -54,6 +54,13 @@ Built and live, waiting on a check or a step only Tiago can do.
       When dispatch first uses the sections, watch that week on `/admin/cover/jobs`: the
       shifter jobs should be labeled "Hidden in sheet" and nothing else
 
+- [ ] **On hold (2026-12-05), likely until the new year: Covers stage 3,** picking in the
+      app on the clock, with auto-pick (`COVER-BIDDING.md` → "Stage 3"). It waits for
+      dispatch to evaluate the sheet ideas above, which peak season has held up. The
+      sheet has been botched several times meanwhile (two cover jobs with the same name,
+      misspelled names), and picking would turn those into wrong picks. Then settle the
+      open questions, starting with the source of truth once the app can't write the sheet
+
 - [ ] **On hold (2026-11-12) until Tiago picks it back up: SLIC directions, stage 4,** the
       route as waypoints in Google Maps (`SLIC-DIRECTIONS.md`). Before then: confirm
       `ROUTE-REVIEW.md` → Do first with drivers (a gate code in a public PDF, low
@@ -73,9 +80,7 @@ Built and live, waiting on a check or a step only Tiago can do.
 
 ## Next
 
-- [ ] **Covers stage 3:** picking in the app on the clock, with auto-pick. Settle the open
-      questions first, starting with what the source of truth is once the app can't write
-      the sheet (`COVER-BIDDING.md` → "Stage 3")
+Nothing committed: Covers stage 3 is on hold (Waiting).
 
 ---
 

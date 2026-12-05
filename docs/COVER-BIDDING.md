@@ -22,10 +22,10 @@ The app is used daily in production.
   deployed too. **Early access** (2026-10-17) was removed on 2026-11-16.
 - **Indexes:** every index in `lib/db/indexSpecs.mjs` exists in production (checked
   2026-11-07), so nothing here waits on `npm run db:indexes`.
-- **Stage 3** (picking in the app): not started. **Stage 4:** the call-in reminder and
-  "your pick is up" ("Your turn", built 2026-11-15 from the sheet, without waiting for
-  stage 3; `PUSH-NOTIFICATIONS.md` → "Up next") are built; Your turn's first bid day is
-  Thu 11/19.
+- **Stage 3** (picking in the app): on hold since 2026-12-05, not started (see "Stage 3"
+  below for why). **Stage 4:** the call-in reminder and "your pick is up" ("Your turn",
+  built 2026-11-15 from the sheet, without waiting for stage 3; `PUSH-NOTIFICATIONS.md`
+  → "Up next") are built and live; Your turn has fired every bid day since 11/19.
 
 ---
 
@@ -326,6 +326,13 @@ on the bid day. The sheet doesn't say which day that is. The saved picks showed 
       (`PUSH-NOTIFICATIONS.md` stage 3).
 
 ## Stage 3: Picking in the app (not started)
+
+**On hold (2026-12-05), likely until the new year.** Picking in the app leans on the sheet
+being right, and its source-of-truth question needs dispatch. Dispatch hasn't had time to
+evaluate `print/SHEET-IDEAS-FOR-DISPATCH.pdf` yet: it's peak season. Meanwhile the sheet
+has had several botchings, among them two cover jobs under the same name and misspelled
+names, which a picking stage would turn into wrong picks. Pick this up once dispatch has
+gone through the ideas (`TODOS.md` → Waiting).
 
 The driver on the clock picks in the app. When their time comes, their list's top
 available job is taken for them if they haven't picked.

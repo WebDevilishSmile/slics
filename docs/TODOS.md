@@ -22,7 +22,8 @@ with the detail. Items move **Inbox → Ideas → Next → Now → done**, and a
 Built and live, waiting on a check or a step only Tiago can do.
 
 - [ ] **Home buildings** (steps 1–4 built 2026-11-16, `MULTI-HUB.md` "Home base"): 202 of
-      222 accounts were unknown. Watch Home buildings on `/admin/super` fill in, check each
+      222 accounts were unknown; on 2026-12-05, 93 of 247 had answered (12 outside BETPA,
+      most often BAYNJ). Watch Home buildings on `/admin/super` fill in, check each
       building under Added by drivers, and see the `/home` card on a real driver's phone
 
 - [ ] **Your turn** (built 2026-11-15, `coverUpNext`): on Thu 11/19, check that `push-log`
@@ -133,7 +134,7 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 ### Platform
 
 - **Other hubs** (L, `MULTI-HUB.md`): stages 0–1 live 2026-11-12; stage 2 on hold until a
-  hub asks or Covers picking starts, built on the `multi-hub` branch (its own worktree)
+  hub asks or Covers picking starts, built on a new branch in its own worktree
 - **A small test suite** (M, #16): the sheet parsers and the route auth test
 - **CI on GitHub Actions** (S, #17): build and lint on every push
 - **Schemas at the API boundary** (M, #18): zod per collection (`SECURITY.md` #10–#11)

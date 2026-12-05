@@ -8,7 +8,7 @@ SLIC directory and its Driver tips. It's built in stages. Check items off as the
 The app is used daily in production by BETPA's drivers, and none of this may change what
 they see until a stage is finished, verified and deliberately merged.
 
-## Status (2026-11-12)
+## Status (2026-12-05)
 
 - **Stage 0 is merged into `main` and deployed** (2026-11-11): the hub settings
   (`hub-configs`, `lib/hubScope.js`, `lib/db/hubConfigs.js`), the seed script, and BETPA's
@@ -22,12 +22,20 @@ they see until a stage is finished, verified and deliberately merged.
   (BETPA for staff and verified drivers, run on production), 3 (the `/home` card, Change on
   `/profile`, a preview in the super admin's Notes) and 4 (the admin side: change requests,
   the users filter, the super admin's Home buildings) are built (2026-11-16). Left: watching
-  the answers come in.
+  the answers come in. On 2026-12-05, 93 of 247 accounts had answered, 12 of them with a
+  building other than BETPA, most often BAYNJ 0769 (5) (the counts are under
+  [Step 1](#step-1-count-first-read-only)).
+- **SLIC directions** (`SLIC-DIRECTIONS.md`, 2026-11-12) already store routes the way
+  stage 2 wants: `slic-routes` is per hub, unique `(hubId, numSlic)`, and a SLIC's photos
+  and PDFs (`slic-documents`) are shared by every hub. Only the old route PDFs on
+  `slics.pdfUrl` are left from [Shared SLICs](#shared-slics-decided-2026-11-12)' move.
 - **Stage 2 is on hold** (Tiago, 2026-11-12) until a hub asks, or before Covers picking
   (stage 3 of `COVER-BIDDING.md`) is built, whichever comes first. See [Timing](#timing).
-  When it starts, it's built on the `multi-hub` branch in its own worktree
-  (`../slics-multi-hub`), which isn't pushed; `main` gets a stage's code only when it's
-  merged.
+  When it starts, it's built on a new branch off `main` in its own worktree, which isn't
+  pushed; `main` gets a stage's code only when it's merged. (The `multi-hub` branch and
+  its `../slics-multi-hub` worktree, used for stages 0–1, were merged and deleted on
+  2026-12-05. Before deleting a worktree, check whether its `node_modules` links to the
+  main checkout's: deleting through the link empties that one too.)
 
 ---
 
@@ -51,9 +59,9 @@ be a setup task on `/admin/super`, not a fork of the code.
 
 ## Safety rules (every stage)
 
-- **The branch is the boundary.** Work happens on `multi-hub` in its worktree. `main` gets
-  nothing until a stage is finished and verified and Tiago chooses to merge it, because
-  merging is a deploy.
+- **The branch is the boundary.** Work happens on its own branch in its own worktree
+  (`multi-hub` for stages 0–1, a new one for stage 2). `main` gets nothing until a stage is
+  finished and verified and Tiago chooses to merge it, because merging is a deploy.
 - **Previews never touch production data.** Before the branch is pushed (which makes a
   Vercel preview deployment), Vercel's **Preview** environment gets its own `MONGODB_URI`
   pointing at the dev database (`DEV-DATABASE.md`). Until then the branch stays local.
@@ -157,7 +165,7 @@ What stage 0 replaces with hub config, each item falling back to today's value:
 | `sheet-job-changes` | — |
 | `sync-state` | BETPA keeps its `_id`s; another hub's gain a `<hubId>:` prefix (`hubKey`) |
 | `slic-reports` | the reporter's hub, so it lands in that hub's queue |
-| `slic-routes` | new: a hub's route PDF to a SLIC, unique `(hubId, numSlic)` |
+| `slic-routes` | a hub's route to a SLIC, unique `(hubId, numSlic)` (built with SLIC directions, 2026-11-12) |
 
 **Users and staff:**
 - `users.hubId` is the driver's home hub; a missing value means `betpa`.
@@ -189,12 +197,16 @@ What happens when BETPA and ALLPA both run to the same SLIC.
 - **The place is shared; the route isn't.**
   - Shared: number, alpha code, name, address, phone, type, Driver tips, and a "Something
     wrong" fix. They're the same whichever building you leave from.
-  - Per hub: the directions PDF, which is the route from your building (Tiago,
-    2026-11-12). It moves to `slic-routes` (`hubId`, `numSlic`, `pdfUrl`). A driver sees
-    their own hub's route and never another hub's. BETPA's 65 PDFs move there by a script
-    with `--dry-run` and `--undo`. Until it runs, `slicPdfHref` keeps reading
-    `slic.pdfUrl`, and the Supabase fallback stays (`CLAUDE.md`, Vercel Blob). The
-    `directions` text field is empty on every SLIC.
+  - Per hub: the route, which is the way from your building (Tiago, 2026-11-12). A
+    driver sees their own hub's route and never another hub's. Since SLIC directions
+    (2026-11-12, `SLIC-DIRECTIONS.md`), routes are text in `slic-routes` (`hubId`,
+    `numSlic`), made from BETPA's PDFs by `npm run routes:import`. The old route PDFs are
+    still on `slics.pdfUrl`, which is shared; stage 2 moves them under the hub, or retires
+    them where a text route has replaced them, by a script with `--dry-run` and `--undo`.
+    Until it runs, `slicPdfHref` keeps reading `slic.pdfUrl`, and the Supabase fallback
+    stays (`CLAUDE.md`, Vercel Blob).
+  - Shared, too: a SLIC's photos and PDFs about the place itself, like a railyard map
+    (`slic-documents`), and its arrival notes (`slics.arrival`).
 - **Two hubs editing one SLIC.** Any admin of a hub whose list has it can edit the shared
   details (Tiago, 2026-11-12). The last save wins. `slic_history` stamps each change with
   the editor's hub, so every version is kept and can be put back, and the other listing
@@ -365,6 +377,22 @@ If only a handful of active accounts are unknown, ask them in the yard and set t
 (91%). Of the unknown, 120 looked a SLIC up in the last 30 days, 48 in the 30–180 days
 before, 6 longer ago and 28 never; 31 joined in the last 30 days. 120 active accounts are
 too many to ask in the yard, so the card (step 3) is built.
+
+**Production, 2026-12-05** (the card live 19 days): 247 accounts: 8 staff, 30 verified
+drivers and 209 unknown. Of the unknown, 128 looked a SLIC up in the last 30 days, 46 in
+the 30–180 days before, 8 longer ago and 27 never; 31 joined in the last 30 days.
+Answers, 93 of 247 (154 not answered):
+
+| Building | Accounts | Sources |
+|---|---|---|
+| BETPA 1809 | 81 | asked 55, sheet 18, staff 8 |
+| BAYNJ 0769 | 5 | asked |
+| EARMO 6309 | 3 | asked |
+| REAPA 1969, M43NY 1009, MEANJ 0709, SDFAS 4009 | 1 each | asked |
+
+Every account linked to the sheet has BETPA (12 of them answered the card before they
+were verified, so their source is `'asked'`). No change requests were waiting, and no
+driver had typed a building that isn't on the list.
 
 ### Step 2: fill in the certain ones
 
@@ -583,8 +611,14 @@ commit as step 2. Deleting the account deletes it with the row.
       the whole directory, marked "Not on your hub's list".
 - [ ] Shared SLICs ([above](#shared-slics-decided-2026-11-12)):
   - [ ] the `numSlic` index becomes unique (no duplicates, checked 2026-11-12);
-  - [ ] `slic-routes`, and a script (`--dry-run`, `--undo`) that moves BETPA's 65 PDFs
-        there, with `slicPdfHref`'s fallback kept;
+  - [x] `slic-routes`, per hub, unique `(hubId, numSlic)` (built with SLIC directions,
+        2026-11-12);
+  - [ ] `lib/db/slicRoutes.js` reads and writes the session's hub instead of
+        `DEFAULT_HUB_ID`, and route suggestions (`route-suggestions`) go to the
+        suggester's hub;
+  - [ ] a script (`--dry-run`, `--undo`) that moves the old route PDFs on `slics.pdfUrl`
+        under BETPA, or retires the ones a text route has replaced, with `slicPdfHref`'s
+        fallback kept;
   - [ ] the PDF button on `/home` reads the driver's hub's route, and the upload route
         (`app/api/slics/[id]/pdf`) writes the admin's hub's.
 - [ ] The super admin's hub switcher. `/admin/super` stats per hub and for all hubs.
@@ -665,7 +699,8 @@ To copy into `SECURITY.md` when stage 2 lands:
     before stage 2 should store each PDF with a kind, as a route (one hub's, BETPA's for
     now) or a destination document such as a railyard map (shared by every hub). Then
     it's [Shared SLICs](#shared-slics-decided-2026-11-12)' `slic-routes` already, with
-    nothing to move.
+    nothing to move. Done that way by SLIC directions (2026-11-12): routes in
+    `slic-routes` per hub, documents in `slic-documents` shared.
 - **Stages 3–5** wait until a hub asks.
 
 ## Open questions

@@ -154,10 +154,11 @@ Detail in `SECURITY.md`; its "Status" table says what's left of each, in this or
 
 ## Housekeeping
 
-- [ ] **Delete the Supabase bucket** (Customer Center Directions) and, if nothing else uses
-      it, the Supabase project. The app stopped reading it on 2026-12-05 (the fallback and
-      the migration scripts are gone; every SLIC with a PDF has `pdfUrl`). Closes step 1 of
-      `SECURITY.md` #13. Undo before then: `git revert` that commit
+- [ ] **The Supabase bucket** (Customer Center Directions): SLICs stopped reading it on
+      2026-12-05 (the fallback and the migration scripts are gone; every SLIC with a PDF
+      has `pdfUrl`). The Supabase project stays: the old site, slics-beta, still uses it
+      (Tiago, 2026-12-06). Delete the bucket once slics-beta no longer reads it, which
+      closes step 1 of `SECURITY.md` #13
 - [ ] Gemini: revoke the key in Google AI Studio and remove `GEMINI_API_KEY` from `.env`
       (still there 2026-11-13; gone from Vercel and the code since 2026-10-10)
 - [ ] `/admin/drivers`: link the 20 suggested matches, add details for the new hires, and

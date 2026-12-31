@@ -46,6 +46,21 @@ export const YEAR_CARD = {
   showUntil: '2027-01-18T05:00:00.000Z',
   minLookups: 10,
 };
+// The badges on the year-end card, and what each one takes (lib/yearCard.js
+// lists them in the order they're picked, lib/db/yearBadges.js ranks). At most
+// `shown` go on a card. `npm run year:badges` counts who'd get each.
+export const YEAR_BADGES = {
+  shown: 2,
+  // Places, among every driver but the super admin; a tie shares its place.
+  topLookups: 10,
+  topTips: 10,
+  topHelpful: 3,
+  // A place in the top counts only from this many: tips and replies left, and
+  // thumbs-ups on them.
+  minTips: 3,
+  minThumbsUp: 3,
+  explorerSlics: 50, // different SLICs looked up
+};
 // The year-end card is only the super admin's while it's tested. Only the
 // default: the "Year-end card for every driver" switch on
 // /admin/super/features wins, and turning it off is the rollback.

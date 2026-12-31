@@ -20,6 +20,16 @@ const text = (size, line, weight = 600, spacing = 0) => ({
   fontWeight: weight,
   letterSpacing: `${spacing}em`,
 });
+const icon = (size) => ({
+  width: u(size),
+  height: u(size),
+  flexShrink: 0,
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+});
 const section = (gap) => ({ mt: u(gap), pt: u(12), borderTop: `1px solid ${C.rule}`, transform: lift(14) });
 
 function Mark({ color, sx }) {
@@ -31,9 +41,11 @@ function Mark({ color, sx }) {
   );
 }
 
-// `number` overrides the big number while it counts up.
+// `number` overrides the big number while it counts up. With badges, the
+// address moves up beside the mark and they take its place at the bottom.
 export default function YearCardFace({ card, showTop = true, number }) {
   const words = yearCardWords(card, { showTop });
+  const hasBadges = words.badges.length > 0;
 
   return (
     <Box
@@ -88,7 +100,7 @@ export default function YearCardFace({ card, showTop = true, number }) {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', height: u(26), transform: lift(14) }}>
           <Mark color={C.ink} sx={{ width: u(26), height: u(26), ml: u(-3), mr: u(5) }} />
-          <Box sx={text(17, 22, 800, -0.02)}>SLICs</Box>
+          <Box sx={text(17, 22, 800, -0.02)}>{hasBadges ? 'slics.app' : 'SLICs'}</Box>
           <Box sx={{ ...text(17, 22, 800, -0.02), ml: 'auto' }}>{YEAR_CARD.year}</Box>
         </Box>
 
@@ -134,23 +146,10 @@ export default function YearCardFace({ card, showTop = true, number }) {
 
         {words.thanks.length > 0 && (
           <Box sx={{ ...section(12), display: 'flex', flexDirection: 'column', gap: u(6) }}>
-            {words.thanks.map(({ icon, text: line }) => (
-              <Box key={icon} sx={{ display: 'flex', alignItems: 'center', gap: u(8) }}>
-                <Box
-                  component='svg'
-                  viewBox='0 0 24 24'
-                  sx={{
-                    width: u(18),
-                    height: u(18),
-                    flexShrink: 0,
-                    fill: 'none',
-                    stroke: 'currentColor',
-                    strokeWidth: 2,
-                    strokeLinecap: 'round',
-                    strokeLinejoin: 'round',
-                  }}
-                >
-                  <path d={LINE_ICONS[icon]} />
+            {words.thanks.map(({ icon: name, text: line }) => (
+              <Box key={name} sx={{ display: 'flex', alignItems: 'center', gap: u(8) }}>
+                <Box component='svg' viewBox='0 0 24 24' sx={icon(18)}>
+                  <path d={LINE_ICONS[name]} />
                 </Box>
                 <Box sx={text(13, 18, 700)}>{line}</Box>
               </Box>
@@ -158,7 +157,35 @@ export default function YearCardFace({ card, showTop = true, number }) {
           </Box>
         )}
 
-        <Box sx={{ ...text(13, 16, 700), mt: 'auto', transform: lift(14) }}>slics.app</Box>
+        {hasBadges ? (
+          <Box sx={{ display: 'flex', gap: u(8), mt: 'auto', transform: lift(24) }}>
+            {words.badges.map(({ key, label, icon: name, ranked }) => (
+              <Box
+                key={key}
+                sx={{
+                  ...text(12, 24, 700),
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: u(5),
+                  height: u(24),
+                  pl: u(8),
+                  pr: u(10),
+                  borderRadius: u(12),
+                  whiteSpace: 'nowrap',
+                  bgcolor: ranked ? C.ranked : C.earned,
+                  color: ranked ? C.rankedInk : C.earnedInk,
+                }}
+              >
+                <Box component='svg' viewBox='0 0 24 24' sx={{ ...icon(14), strokeWidth: 2.4 }}>
+                  <path d={LINE_ICONS[name]} />
+                </Box>
+                {label}
+              </Box>
+            ))}
+          </Box>
+        ) : (
+          <Box sx={{ ...text(13, 16, 700), mt: 'auto', transform: lift(14) }}>slics.app</Box>
+        )}
       </Box>
     </Box>
   );

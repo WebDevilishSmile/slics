@@ -244,7 +244,7 @@ export default function PrivacyPage() {
       <LegalSection title='How we use your information'>
         <LegalList
           items={[
-            'To run the app: signing you in, showing SLIC details, saving your tips, places and profile, and building your lookup history and year-end card, which only you see unless you share it.',
+            'To run the app: signing you in, showing SLIC details, saving your tips, places and profile, and building your lookup history and year-end card, which only you see unless you share it. A badge on the card can come from comparing your totals with other drivers’; nobody is shown anyone else’s.',
             'To show who wrote a tip or comment, so drivers know where it came from.',
             'To unlock supporter features, such as the History page, when you support the app on Buy Me a Coffee.',
             'To prevent abuse, such as scripted sign-ups or spam.',

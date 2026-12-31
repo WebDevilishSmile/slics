@@ -16,8 +16,8 @@ with the detail. Items move **Inbox → Ideas → Next → Now → done**, and a
 
 Built and live, waiting on a check or a step only Tiago can do.
 
-- [ ] **Year-end card** (built 2026-12-31 on the branch `year-end-card`, not deployed; only
-      the super admin has it): deploy, try it on a phone, Share included, and link the
+- [ ] **Year-end card** (live since 2026-12-31, badges included; only the super admin has
+      it): try it on a phone, Share included, and link the
       supporters under "No matching account" on `/admin/super/supporters`, or their cards
       won't show their coffees. Then turn on "Year-end card for every driver"
       (`/admin/super/features`). It comes down January 18, 2027 (`YEAR_CARD` in `constants.js`)

@@ -10,8 +10,6 @@ with the detail. Items move **Inbox → Ideas → Next → Now → done**, and a
 
 <!-- Add anything here, any wording. -->
 
-- [ ] **Check for Users with duplicate accounts** Users create accounts using different email addresses. I would like to have a filtering option in the admin/users page that shows all users with the same name or similar name.
-- [ ] **Jobs Page** Make sure the jobs are coming from the new Google Sheet. Also, let's put the changes and the table separately. It is too cluttered otherwise.
 
 ---
 
@@ -180,8 +178,6 @@ item's risk and change risk. In this order:
       Supabase project
 - [ ] Gemini: revoke the key in Google AI Studio and remove `GEMINI_API_KEY` from `.env`
       (still there 2026-11-13; gone from Vercel and the code since 2026-10-10)
-- [ ] `/admin/drivers`: link the 20 suggested matches, add details for the new hires, and
-      delete the roster rows of drivers who left
 - [ ] check the three SLIC numbers on two hubs in `allHubs`: 0269 (PRORI Warwick, YARMA W.
       Yarmouth), 7752 (BAYTX Baytown, FTW1 Dallas), 9079 (LGBAP Long Beach Airport, SNAAP
       Santa Ana). Both of a pair share one set of tips

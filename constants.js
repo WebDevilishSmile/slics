@@ -606,59 +606,78 @@ export const ACTIVITY_KINDS = [
 export const STAFF_ROLES = ['admin', 'dispatch'];
 export const ROLE_LABELS = { user: 'User', dispatch: 'Dispatch', admin: 'Admin' };
 
-// In the order the /admin and /dispatch hubs list their links.
+// The headings the /admin and /dispatch hubs put their tools under, in order.
+// An area names its `group`; the super admin's own links are in 'site'.
+export const TOOL_GROUPS = [
+  { key: 'locations', label: 'Locations' },
+  { key: 'people', label: 'People' },
+  { key: 'work', label: 'Jobs and covers' },
+  { key: 'site', label: 'Super admin' },
+];
+
+// In the order the hubs list their tiles under each group. A link's `blurb`
+// is the line on its tile, short enough for half a phone's width; its icon is
+// in components/admin/ToolTiles.jsx.
 export const STAFF_AREAS = [
   {
     key: 'slics',
+    group: 'locations',
     label: 'SLICs',
     description: "Add, edit and delete SLICs, their directions and PDFs, and decide drivers' route suggestions.",
     links: [
-      { href: '/admin/slics', label: 'SLICs' },
-      { href: '/admin/routes', label: 'Route Suggestions' },
+      { href: '/admin/slics', label: 'SLICs', blurb: 'Addresses, phones and directions' },
+      { href: '/admin/routes', label: 'Route Suggestions', blurb: 'Directions drivers sent in' },
     ],
   },
   {
     key: 'reports',
+    group: 'locations',
     label: 'SLIC reports',
     description: 'Fix or close what drivers report wrong with a SLIC.',
-    links: [{ href: '/admin/reports', label: 'SLIC Reports' }],
+    links: [{ href: '/admin/reports', label: 'SLIC Reports', blurb: 'What drivers say is wrong' }],
   },
   {
     key: 'driverClaims',
+    group: 'people',
     label: 'Driver claims',
     description: 'Verify drivers for Covers and answer cover list disputes.',
-    links: [{ href: '/admin/driver-claims', label: 'Driver Claims' }],
+    links: [{ href: '/admin/driver-claims', label: 'Driver Claims', blurb: 'Verify drivers for Covers' }],
   },
   {
     key: 'comments',
+    group: 'people',
     label: 'Comments',
     description: 'Every tip on one page. Edit or delete any tip, place or place comment.',
-    links: [{ href: '/admin/comments', label: 'Comments' }],
+    links: [{ href: '/admin/comments', label: 'Comments', blurb: 'Every tip in one place' }],
   },
   {
     key: 'users',
+    group: 'people',
     label: 'Users',
     description: 'Every account: membership, phone and password reset links.',
-    links: [{ href: '/admin/users', label: 'Users' }],
+    links: [{ href: '/admin/users', label: 'Users', blurb: 'Accounts, roles and passwords' }],
   },
   {
     key: 'jobs',
+    group: 'work',
     label: 'Jobs',
     description: 'The Jobs tab of the on-call sheet and its changes.',
-    links: [{ href: '/admin/jobs', label: 'Jobs' }],
+    links: [{ href: '/admin/jobs', label: 'Jobs', blurb: 'Every job and what changed' }],
   },
   {
     key: 'covers',
+    group: 'work',
     label: 'Covers',
     description: 'Cover jobs, drivers, lists and history, and Covers before it opens to every driver.',
     // One row to the Covers hub, which lists its tools (COVER_TOOLS below).
-    links: [{ href: '/admin/cover', label: 'Covers' }],
+    links: [{ href: '/admin/cover', label: 'Covers', blurb: 'Jobs, drivers, lists, history' }],
   },
   {
     key: 'gyms',
+    group: 'locations',
     label: 'Planet Fitness',
     description: 'The list of truck-accessible gyms.',
-    links: [{ href: '/admin/planet-fitness', label: 'Planet Fitness' }],
+    links: [{ href: '/admin/planet-fitness', label: 'Planet Fitness', blurb: 'Gyms a truck can get to' }],
   },
 ];
 // The Covers hub's tools (/admin/cover, docs/COVER-BIDDING.md "Covers hub and

@@ -43,7 +43,7 @@ export default async function DispatchPage() {
     <PageContainer>
       <Typography variant='sectionHeading'>Dispatch</Typography>
 
-      <Paper variant='panel' sx={{ gap: 3 }}>
+      <Paper variant='panel' sx={{ maxWidth: theme.layout.width.wide, gap: 4 }}>
         {superAdmin && (
           <SoftNotice>
             This is what Dispatch sees. Choose its tools on the Admins page under Super Admin.

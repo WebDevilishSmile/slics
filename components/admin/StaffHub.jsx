@@ -1,4 +1,6 @@
-import AdminLinks from '@/components/admin/AdminLinks';
+import { Box } from '@mui/material';
+
+import ToolTiles from '@/components/admin/ToolTiles';
 import CoverJobChangesNotice from '@/components/admin/coverBidJobs/CoverJobChangesNotice';
 import CoverReportsNotice from '@/components/admin/coverReports/CoverReportsNotice';
 import DriverClaimsNotice from '@/components/admin/driverClaims/DriverClaimsNotice';
@@ -15,6 +17,7 @@ import { getPendingClaimCount } from '@/lib/db/driverClaims';
 import { getUnseenJobChanges } from '@/lib/db/sheetJobs';
 import { getOpenReportSummary } from '@/lib/db/slicReports';
 import { getCoverChangesSeenAt, getJobChangesSeenAt } from '@/lib/db/users';
+import { TOOL_GROUPS } from '@/constants';
 import { areaEntries } from '@/lib/staffAreas';
 
 // Jobs-tab changes this account hasn't seen, for the banner. A failure only
@@ -101,10 +104,11 @@ async function homeBaseRequests() {
   }
 }
 
-// The banners and links of a staff hub, /admin or /dispatch
-// (docs/archive/STAFF-ROLES.md), for the areas (keys) given: each area's links in
-// STAFF_AREAS order, and each banner read only when its area is there.
-// `extraLinks` go last (the super admin's hub link).
+// The banners and tools of a staff hub, /admin or /dispatch
+// (docs/archive/STAFF-ROLES.md), for the areas (keys) given: each area's links
+// as tiles under its group (TOOL_GROUPS), with how many are waiting on the
+// tile, and each banner read only when its area is there. `extraLinks` are the
+// last group (the super admin's hub and Email).
 export default async function StaffHub({ areas, userId, extraLinks = [], label }) {
   const has = (key) => areas.includes(key);
   const [jobChanges, coverJobChanges, reports, claims, disputes, coverReports, routeSuggestions, buildingChanges] = await Promise.all([
@@ -117,18 +121,55 @@ export default async function StaffHub({ areas, userId, extraLinks = [], label }
     has('slics') ? openRouteSuggestions() : null,
     has('users') ? homeBaseRequests() : 0,
   ]);
-  const links = [...areaEntries(areas).flatMap((area) => area.links), ...extraLinks];
+  const entries = areaEntries(areas);
+  const groups = TOOL_GROUPS.map((group) => ({
+    ...group,
+    links:
+      group.key === 'site'
+        ? extraLinks
+        : entries.filter((area) => area.group === group.key).flatMap((area) => area.links),
+  })).filter((group) => group.links.length > 0);
+  // What the banners above say, short, on the tile that opens it.
+  const open = (count) => (count ? `${count} open` : null);
+  const status = {
+    '/admin/routes': open(routeSuggestions?.count),
+    '/admin/reports': open(reports?.count),
+    '/admin/driver-claims': open(claims + disputes),
+    '/admin/users': buildingChanges ? `${buildingChanges} asked to change building` : null,
+    '/admin/jobs': jobChanges?.count ? `${jobChanges.count} new` : null,
+    '/admin/cover':
+      [
+        coverReports?.count && `${coverReports.count} reported`,
+        coverJobChanges?.count && `${coverJobChanges.count} new`,
+      ]
+        .filter(Boolean)
+        .join(' · ') || null,
+  };
 
   return (
     <>
-      {reports && <SlicReportsNotice {...reports} />}
-      {routeSuggestions && <RouteSuggestionsNotice {...routeSuggestions} />}
-      {coverReports && <CoverReportsNotice {...coverReports} />}
-      {has('driverClaims') && <DriverClaimsNotice count={claims} disputes={disputes} />}
-      {has('users') && <HomeBaseRequestsNotice count={buildingChanges} />}
-      {jobChanges && <JobChangesNotice {...jobChanges} />}
-      {coverJobChanges && <CoverJobChangesNotice {...coverJobChanges} />}
-      {links.length > 0 && <AdminLinks links={links} label={label} />}
+      {/* Side by side when wide; nothing at all when no banner has anything
+          to say (each renders null then). */}
+      <Box
+        sx={{
+          width: '100%',
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+          gap: { xs: 2, sm: 2.5 },
+          alignItems: 'start',
+          '&:empty': { display: 'none' },
+          '& > *': { maxWidth: 'none' },
+        }}
+      >
+        {reports && <SlicReportsNotice {...reports} />}
+        {routeSuggestions && <RouteSuggestionsNotice {...routeSuggestions} />}
+        {coverReports && <CoverReportsNotice {...coverReports} />}
+        {has('driverClaims') && <DriverClaimsNotice count={claims} disputes={disputes} />}
+        {has('users') && <HomeBaseRequestsNotice count={buildingChanges} />}
+        {jobChanges && <JobChangesNotice {...jobChanges} />}
+        {coverJobChanges && <CoverJobChangesNotice {...coverJobChanges} />}
+      </Box>
+      {groups.length > 0 && <ToolTiles groups={groups} status={status} label={label} />}
     </>
   );
 }

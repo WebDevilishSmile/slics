@@ -94,6 +94,8 @@
 
 ## Covers (`COVER-BIDDING.md`)
 
+- [x] **Covers page:** a route opened with Show route wraps instead of running off the screen
+      (2026-12-31; `components/utility/routeBreaks.jsx`)
 The original ask is quoted in `COVER-BIDDING.md` → "Why".
 
 - [x] **W/E 12/05's bid day fell on Thanksgiving** (Thu 11/26): moved to Fri 11/27 on
@@ -284,6 +286,17 @@ sign in process should be in the /sign-in page.
 
 ## Admin pages
 
+- [x] **Admin page:** the list of links is now tiles in groups (Locations, People, Jobs and
+      covers, Super admin), each with an icon, what it's for and what's waiting there
+      (2026-12-31; `components/admin/ToolTiles.jsx`, shared with `/dispatch`)
+- [x] **Jobs page:** All jobs and Changes are separate views. The jobs already came from the
+      new sheet, ON CALL SHEET 2027 (2026-12-31; `ON-CALL-SHEET-SYNC.md` stage 2)
+- [x] **Drivers page:** `/admin/drivers` removed, with its API and tool switch. The roster's
+      data stays for Driver Claims, so linking its 20 suggested matches is dropped too
+      (2026-12-31)
+- [x] **Duplicate accounts:** "Possible duplicates" on `/admin/users` shows accounts with the
+      same or a similar name together, with emails and join dates (2026-12-31;
+      `lib/similarNames.js`)
 - [x] **Staff roles** (built 2026-10-16): deploy and the live checks in "Verifying"
       (closed 2026-11-13: in use, with three dispatchers; the plan moved to
       `archive/STAFF-ROLES.md`)

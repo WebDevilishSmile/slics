@@ -26,6 +26,31 @@ export const SLICS_PER_PAGE = 25;
 // The supporter page (layout/BmcButton.jsx, the menu, the lookup screen).
 export const BMC_URL = 'https://buymeacoffee.com/tiagodavila';
 
+// What one coffee costs there. The webhook saves what was paid, not how many
+// coffees it was, so the year-end card divides (lib/yearCard.js).
+export const BMC_COFFEE_PRICE = 5;
+
+// The year-end card on /home (home/Banner.jsx, lib/yearCard.js): each driver's
+// own lookups, tips and coffees for the year, on a card they can share.
+// `from`/`to` are the year, midnight to midnight in New York, and `since` is
+// when lookups started being logged (2026-03-13), named on the card; null once
+// a card covers a whole year. Drivers see the banner from `showFrom` until
+// `showUntil`, once YEAR_CARD_OPEN's switch is on; the super admin sees it any
+// time before `showUntil`. A driver with fewer than `minLookups` has no card.
+export const YEAR_CARD = {
+  year: 2026,
+  from: '2026-01-01T05:00:00.000Z',
+  to: '2027-01-01T05:00:00.000Z',
+  since: 'March',
+  showFrom: '2027-01-01T05:00:00.000Z',
+  showUntil: '2027-01-18T05:00:00.000Z',
+  minLookups: 10,
+};
+// The year-end card is only the super admin's while it's tested. Only the
+// default: the "Year-end card for every driver" switch on
+// /admin/super/features wins, and turning it off is the rollback.
+export const YEAR_CARD_OPEN = false;
+
 // How far back the cover bid jobs page loads weeks. A display window only —
 // older weeks stay in the database and remain reachable from /admin/cover/jobs.
 export const COVER_BID_MONTHS_BACK = 12;

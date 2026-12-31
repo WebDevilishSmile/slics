@@ -78,8 +78,9 @@ let inAppNavigations = -1;
 // The app header (UI-SUGGESTIONS.md #52): the menu, then on a sub-page a back
 // arrow and the page name, and the logo linking home. It's flat at the top of
 // the page and lifts with a soft shadow once content scrolls under it.
-// `features` is the session's feature switches (auth.js), for the menu.
-export default function HeaderBar({ user, features, creatorMode, signOutAction }) {
+// `features` is the session's feature switches (auth.js), for the menu, and
+// `hasYearCard` a promise of whether it has a "Your 2026" row, or null.
+export default function HeaderBar({ user, features, creatorMode, hasYearCard, signOutAction }) {
   const pathname = usePathname();
   const router = useRouter();
   const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 0 });
@@ -114,6 +115,7 @@ export default function HeaderBar({ user, features, creatorMode, signOutAction }
           user={user}
           features={features}
           creatorMode={creatorMode}
+          hasYearCard={hasYearCard}
           signOutAction={signOutAction}
         />
 

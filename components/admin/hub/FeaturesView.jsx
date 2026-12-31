@@ -16,6 +16,7 @@ import {
   Typography,
 } from '@mui/material';
 
+import { YEAR_CARD } from '@/constants';
 import { apiRequest } from '@/lib/apiRequest';
 import { tapHaptic } from '@/lib/haptics';
 import {
@@ -58,6 +59,9 @@ function FeatureCard({ title, children }) {
 // 'YYYY-MM-DD' of an ISO time, as the date input takes it (UTC, the way the
 // default PLACES_NEW_UNTIL is written).
 const dateOf = (iso) => (iso ? iso.slice(0, 10) : '');
+
+// The year-end card's last day, for its switch: the day before it closes.
+const YEAR_CARD_LAST_DAY = formatDay(new Date(Date.parse(YEAR_CARD.showUntil) - 24 * 60 * 60 * 1000).toISOString());
 
 export default function FeaturesView({ initial }) {
   const router = useRouter();
@@ -203,6 +207,44 @@ export default function FeaturesView({ initial }) {
           />
         </Box>
         <Changed features={features} featureKey='jobsOpen' />
+      </FeatureCard>
+
+      <FeatureCard title='Year-end card for every driver'>
+        <Box component='label' sx={{ display: 'flex', alignItems: 'center', gap: 1.5, cursor: busy ? 'default' : 'pointer' }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 700 }}>Year-end card for every driver</Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {features.yearCardOpen
+                ? `On: drivers have their ${YEAR_CARD.year} card from ${formatDay(YEAR_CARD.showFrom)} through ${YEAR_CARD_LAST_DAY}.`
+                : `Off: only you have your ${YEAR_CARD.year} card while it’s tested.`}
+            </Typography>
+          </Box>
+          <Switch
+            edge='end'
+            checked={features.yearCardOpen}
+            disabled={busy}
+            onChange={(event) =>
+              setConfirm(
+                event.target.checked
+                  ? {
+                      title: 'Open the year-end card to every driver?',
+                      body: `Drivers with at least ${YEAR_CARD.minLookups} lookups get the banner on /home and “Your ${YEAR_CARD.year}” in the menu, from ${formatDay(YEAR_CARD.showFrom)} through ${YEAR_CARD_LAST_DAY}. Each sees only their own card. Try Share on a phone first.`,
+                      action: 'Open the card',
+                      key: 'yearCardOpen',
+                      value: true,
+                    }
+                  : {
+                      title: 'Close the year-end card to drivers?',
+                      body: 'Drivers lose the banner and the menu row the next time they open a page; you keep yours. Pictures they already shared stay shared.',
+                      action: 'Close the card',
+                      key: 'yearCardOpen',
+                      value: false,
+                    },
+              )
+            }
+          />
+        </Box>
+        <Changed features={features} featureKey='yearCardOpen' />
       </FeatureCard>
 
       <FeatureCard title='Places "New" label'>

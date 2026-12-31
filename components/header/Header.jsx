@@ -1,6 +1,7 @@
 import { signOut } from '@/auth';
 import { getCreatorMode, getSession, isSuperAdmin } from '@/lib/authz';
 import { creatorUser } from '@/lib/creatorData';
+import { getDriverYearCard } from '@/lib/driverYearCard';
 
 import { Toolbar } from '@mui/material';
 
@@ -12,6 +13,9 @@ export default async function Header() {
   // `creatorMode` is null for anyone who can't use it, else whether it's on.
   const creatorMode = isSuperAdmin(session) ? await getCreatorMode(session) : null;
   const user = creatorMode ? creatorUser(session.user) : session?.user;
+  // Whether the menu has a "Your 2026" row (header/UserMenu.jsx). Not
+  // awaited: the header doesn't wait for it, only the row does.
+  const hasYearCard = session && !creatorMode ? getDriverYearCard(session).then(Boolean) : null;
 
   // Passed down to the client-side menu, which posts its Sign out form here.
   async function signOutAction() {
@@ -25,6 +29,7 @@ export default async function Header() {
         user={user}
         features={session?.features}
         creatorMode={creatorMode}
+        hasYearCard={hasYearCard}
         signOutAction={signOutAction}
       />
       {/* The AppBar is position: fixed, so it takes no room in the page. This

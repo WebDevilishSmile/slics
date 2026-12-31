@@ -9,9 +9,11 @@ import { getAllSlics } from '@/lib/db/slics';
 import { CREATOR_SLICS, creatorUser } from '@/lib/creatorData';
 import { getRoleNotice, isIconNoticeDue } from '@/lib/db/users';
 import { getHomeBase } from '@/lib/db/homeBase';
+import { getDriverYearCard } from '@/lib/driverYearCard';
 import { homeBaseIsFixed } from '@/lib/homeBase';
 
 import CommentPrompt from '@/components/comments/CommentPrompt';
+import Banner from '@/components/home/Banner';
 import HomeBaseCard from '@/components/home/HomeBaseCard';
 import InstallNudge from '@/components/install/InstallNudge';
 import NewIconNotice from '@/components/install/NewIconNotice';
@@ -94,13 +96,14 @@ export default async function Home({ searchParams }) {
 
   const user = session.user;
   const firstName = user.name?.split(' ')[0];
-  const [slics, support, iconDue, welcome, askHomeBase] = await Promise.all([
+  const [slics, support, iconDue, welcome, askHomeBase, year] = await Promise.all([
     getAllSlics(),
     unthankedSupport(user.id),
     iconNoticeDue(user.id),
     // Only staff can have one, so a driver's /home doesn't ask.
     STAFF_ROLES.includes(user.role) ? roleNotice(user.id) : null,
     homeBaseMissing(user),
+    getDriverYearCard(session),
   ]);
 
   return (
@@ -108,7 +111,12 @@ export default async function Home({ searchParams }) {
       searchParams={searchParams}
       slics={slics}
       user={user}
-      heading={<Typography variant='h1'>SLICs</Typography>}
+      heading={
+        <>
+          {year && <Banner card={year} />}
+          <Typography variant='h1'>SLICs</Typography>
+        </>
+      }
     >
       {welcome && <WelcomeCard notice={welcome} areas={areasOf(session)} firstName={firstName} />}
       {support && <SupportThanks support={support} firstName={firstName} />}

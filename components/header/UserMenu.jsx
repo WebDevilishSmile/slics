@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, use, useEffect, useState } from 'react';
 import Link from '@/components/utility/NextLink';
 import { usePathname } from 'next/navigation';
 import {
   AdminPanelSettingsOutlined,
   BadgeOutlined,
+  CelebrationOutlined,
   CheckroomOutlined,
   CloseOutlined,
   EventAvailableOutlined,
@@ -46,6 +47,7 @@ import {
   JOBS_NEW_DAYS,
   JOBS_OPEN,
   PLACES_NEW_UNTIL,
+  YEAR_CARD,
 } from '@/constants';
 import { refreshAdminAlerts } from '@/lib/adminAlertsStore';
 import { useOpenDisputesCount } from '@/lib/coverDisputesStore';
@@ -134,6 +136,24 @@ function ExternalItem({ href, label, icon }) {
   );
 }
 
+// The driver's year-end card (yearCard/YearCardDialog.jsx), for as long as the
+// banner on /home is up, so dismissing the banner doesn't lose the card.
+// `ready` is a promise of whether this driver has one (Header.jsx); the row
+// waits for it, the rest of the menu doesn't. /home opens the card
+// (home/Banner.jsx).
+function YearCardItem({ ready, onClick }) {
+  if (!use(ready)) return null;
+  return (
+    <NavItem
+      onClick={onClick}
+      href='/home?card=year'
+      label={`Your ${YEAR_CARD.year}`}
+      secondary='Your year in SLICs'
+      icon={<CelebrationOutlined />}
+    />
+  );
+}
+
 // The header menu: a drawer from the left, grouped as UI-SUGGESTIONS.md #50
 // lays out — where you go every day, your account, outside links, then
 // settings. Swipe it left, tap outside or press Escape to close it.
@@ -143,8 +163,9 @@ function ExternalItem({ href, label, icon }) {
 // session's feature switches (auth.js, lib/db/appSettings.js); the constants
 // are the defaults when there's none. `creatorMode` is null unless the
 // account can use creator mode (the super admin, docs/CREATOR-MODE.md), else
-// whether it's on; while it is, `user` is the made-up driver.
-function UserMenu({ user, features, creatorMode = null, signOutAction }) {
+// whether it's on; while it is, `user` is the made-up driver. `hasYearCard`
+// is for YearCardItem above, or null.
+function UserMenu({ user, features, creatorMode = null, hasYearCard = null, signOutAction }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -346,6 +367,11 @@ function UserMenu({ user, features, creatorMode = null, signOutAction }) {
                   icon={<HistoryOutlined />}
                   current={isCurrent('/history')}
                 />
+              )}
+              {hasYearCard && (
+                <Suspense fallback={null}>
+                  <YearCardItem ready={hasYearCard} onClick={handleClose} />
+                </Suspense>
               )}
               {canUseCovers && (
                 <NavItem

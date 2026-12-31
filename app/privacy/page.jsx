@@ -11,7 +11,7 @@ export const metadata = {
   title: 'Privacy Policy · SLICs',
 };
 
-const EFFECTIVE_DATE = 'November 16, 2026';
+const EFFECTIVE_DATE = 'January 1, 2027';
 
 // Every section's title, in page order, for the summary card's "On this
 // page" list. Keep it in step with the LegalSection titles below.
@@ -236,7 +236,7 @@ export default function PrivacyPage() {
             'The SLICs you looked up most recently, for the Recent list on the search.',
             'Which tips you have already seen on each SLIC, so new ones can be marked.',
             'The last SLIC you looked up, so the app can ask you to leave a tip about it, and whether you asked it not to for a while.',
-            'Whether you dismissed the “add to home screen” reminder or the supporter note, and which app tip was shown last.',
+            'Whether you dismissed the “add to home screen” reminder, the supporter note or the year-end card, and which app tip was shown last.',
           ]}
         />
       </LegalSection>
@@ -244,7 +244,7 @@ export default function PrivacyPage() {
       <LegalSection title='How we use your information'>
         <LegalList
           items={[
-            'To run the app: signing you in, showing SLIC details, saving your tips, places and profile, and building your lookup history.',
+            'To run the app: signing you in, showing SLIC details, saving your tips, places and profile, and building your lookup history and year-end card, which only you see unless you share it.',
             'To show who wrote a tip or comment, so drivers know where it came from.',
             'To unlock supporter features, such as the History page, when you support the app on Buy Me a Coffee.',
             'To prevent abuse, such as scripted sign-ups or spam.',

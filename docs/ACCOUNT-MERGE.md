@@ -6,10 +6,12 @@ account that keeps the tips, history and sign-ins of both.
 
 ## Status
 
-- **Planned 2026-12-31.** Nothing built. Answer the open questions at the bottom first; the
-  plan takes the recommended answer for each.
-- What it builds on is live: "Possible duplicates" on `/admin/users`
-  (`lib/similarNames.js`, 2026-12-31).
+- **Stage 1 built 2026-12-31:** ask, answer and delete, plus dismissing a pair. Nothing is
+  combined yet: two yeses wait as `agreed` until stage 2.
+- Stages 2 (the merge) and 3 (undo) aren't built. Questions 1 and 2 at the bottom are
+  answered; 3 and 4 can wait for stage 2.
+- Before the first question on production: `npm run db:indexes` (the unique index on
+  `openIds` is what holds an account to one open question).
 
 ## Why
 
@@ -23,6 +25,16 @@ Tiago, 2026-12-31:
 And the same day, on the plan:
 
 > Maybe we should ask the driver if he wants to merge both accounts or delete one...
+
+And on starting it:
+
+> I know for a fact there is a pair of drivers with the same name but one is Sr. So maybe a
+> dismissal in the possible duplicates, with a recheck button to run the check again
+
+So a pair can be dismissed ("Not the same person"). The list is worked out again on every
+load, so instead of a recheck there's "Dismissed (N)" with **Put back**. It's the pair that's
+dismissed, not the name: a third account with it still shows. And Sr and Jr are now two
+people (`lib/similarNames.js`); a suffix on only one side is "similar", not "same".
 
 What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
 
@@ -51,7 +63,10 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
 - **One no ends it,** and the pair isn't suggested again. The other account is told only
   that nothing changed.
 - **The kept account needs a confirmed email or Google.** Otherwise a mistyped address's
-  owner could reset the password of an account that now holds both histories.
+  owner could reset the password of an account that now holds both histories. Stage 1 refuses
+  to keep an unconfirmed account when the other one is confirmed. When neither is, the
+  question still goes out, because deleting the spare one is a good answer too; **stage 2
+  must check again before it combines anything**.
 - **All or nothing, and reversible for 30 days.**
 - **Refused:** staff (change them to Driver first, as for deleting), a super admin, the
   super admin's own account, and two accounts verified as different drivers.
@@ -60,8 +75,8 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
 
 1. **Ask.** On `/admin/users` → Possible duplicates, a set of accounts gets **Suggest a
    merge** (super admin only). The dialog shows both accounts and which one is kept:
-   the verified driver, else the member, else the one with more lookups. The super admin
-   can switch it. For a set of three, it's one pair at a time.
+   one with a confirmed email first, then the verified driver, else the member, else the one
+   with more lookups. The super admin can switch it. For a set of three, it's one pair at a time.
 2. **Tell.** Each account gets a card on `/home` and an email. Sent once; one reminder can be
    sent by hand after 3 days. It expires after 30 days.
    - Card: "Do you have two accounts? Another SLICs account has a name like yours. If it's
@@ -116,18 +131,22 @@ address isn't saved: nobody has shown it's theirs.
 
 ### Stage 1: Ask, answer and delete (nothing is merged yet)
 
-- [ ] `account-merges` (`lib/db/accountMerges.js`): `{ keepId, mergeId, status (asked /
-      agreed / declined / deleted / expired / merged / undone), answers: { keep, merge }, askedBy,
-      createdAt, expiresAt }`. One open request per account; declined pairs are remembered.
-- [ ] `POST /api/account-merges` and cancel: `requireSuperAdmin()`, both accounts re-read
-      from the database, `merge.asked` in `admin_audit` first.
-- [ ] `POST /api/users/me/account-merge` `{ answer }`: the account comes from the session
+- [x] `account-merges` (`lib/db/accountMerges.js`): one row per pair, `{ pair, ids, status
+      (asked / agreed / declined / dismissed), keepId, mergeId, answers: { keep, merge },
+      openIds, askedBy, createdAt, expiresAt }`. Expired is worked out from `expiresAt`. One
+      open request per account; declined and dismissed pairs are remembered.
+- [x] `POST /api/account-merges`, `DELETE /api/account-merges/[id]` (cancel, or put back) and
+      `POST …/[id]/remind`: `requireSuperAdmin()`, both accounts re-read from the database,
+      `accountMerge.asked` / `.cleared` in `admin_audit` first.
+- [x] `POST /api/account-merges/dismissed`: "Not the same person" (`accountMerge.dismissed`).
+- [x] `POST /api/users/me/account-merge` `{ answer }`: the account comes from the session
       only, rate-limited. The response never says who the other account is.
-- [ ] The button and its status on `/admin/users`; declined pairs leave Possible duplicates.
-- [ ] The `/home` card and the email (`lib/emailLayout.js`, through `lib/email.js`).
-- [ ] **Delete this account** on the card, through the existing dialog and
-      `DELETE /api/users/[id]`. `deleteUserAccount` ends any open request, however the
-      account is deleted.
+- [x] The buttons and status on `/admin/users` (`admin/users/DuplicatePair.jsx`); declined and
+      dismissed pairs leave Possible duplicates for "Dismissed (N)".
+- [x] The `/home` card (`home/AccountMergeCard.jsx`) and the email (`lib/accountMergeEmail.js`).
+- [x] **Delete this account** on the card, through the existing dialog and
+      `DELETE /api/users/[id]`. `deleteUserAccount` deletes the account's rows here, so an
+      open request goes with it, however the account is deleted.
 
 It's safe to ship alone: it asks a question, and the only thing it can delete is the account
 of the person answering, the way `/profile` already does. Until stage 2, a "combine" from both
@@ -143,7 +162,7 @@ sides waits as `agreed`, and the card says it's on its way.
       from each collection. Kept 30 days, then removed by a TTL.
 - [ ] `users.otherEmails`, read by sign-up, the Google sign-in check
       (`lib/db/accountLinking.js`) and `findMemberAccount` (`lib/db/bmcEvents.js`).
-- [ ] `merge.done` in `admin_audit`, with counts and no emails.
+- [ ] `accountMerge.done` in `admin_audit`, with counts and no emails.
 - [ ] The confirmation screen and the "combined" email.
 
 Deleting the merged row is what signs it out everywhere, the way account deletion does.
@@ -163,6 +182,10 @@ Build it with stage 2, and don't turn stage 2 on until an undo has been run on t
 
 ## Verifying (on the dev copy)
 
+Stage 1's checks (the delete, answer, refusal and privacy ones below) passed against a
+production build on 2026-12-31. In `next dev`, React's debug data in the page can hold what a
+server function returned, so check "nothing about the other account" on a build.
+
 - Two test accounts with something in every row of the table: after the merge, nothing in
   any collection still points at the merged id, and the totals add up.
 - Undo it: both accounts match what they were before.
@@ -181,11 +204,11 @@ signed in, so it isn't a way to take an account, and the undo covers it.
 
 ## Open questions
 
-1. **Must they sign in to both accounts?** Recommended: yes. A one-tap yes from the email is
+1. **Must they sign in to both accounts?** Yes (Tiago, 2026-12-31). A one-tap yes from the email is
    easier, but it trusts whoever has the inbox, and 6 of the 11 sets have an address nobody
    has confirmed.
-2. **Who picks the account that's kept?** Recommended: the super admin suggests it, by the
-   rule above. Letting the driver choose adds a decision most won't care about.
+2. **Who picks the account that's kept?** The super admin, by the rule above (Tiago,
+   2026-12-31). Letting the driver choose adds a decision most won't care about.
 3. **How long can it be undone?** Recommended: 30 days, since that means keeping a copy of
    the merged account's details for as long.
 4. **Could a driver ask for it themselves** ("I have another account" on `/profile`)?

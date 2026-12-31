@@ -4,6 +4,7 @@ import { Typography } from '@mui/material';
 
 import { ObjectId } from 'mongodb';
 
+import { getMyAccountMerge } from '@/lib/db/accountMerges';
 import { getUnthankedSupport } from '@/lib/db/bmcEvents';
 import { getAllSlics } from '@/lib/db/slics';
 import { CREATOR_SLICS, creatorUser } from '@/lib/creatorData';
@@ -13,6 +14,7 @@ import { getDriverYearCard } from '@/lib/driverYearCard';
 import { homeBaseIsFixed } from '@/lib/homeBase';
 
 import CommentPrompt from '@/components/comments/CommentPrompt';
+import AccountMergeCard from '@/components/home/AccountMergeCard';
 import Banner from '@/components/home/Banner';
 import HomeBaseCard from '@/components/home/HomeBaseCard';
 import InstallNudge from '@/components/install/InstallNudge';
@@ -68,6 +70,17 @@ async function homeBaseMissing(user) {
   }
 }
 
+// "Do you have two accounts?", while the super admin's question is open
+// (home/AccountMergeCard.jsx, docs/ACCOUNT-MERGE.md). A failure skips it.
+async function accountMerge(userId) {
+  try {
+    return await getMyAccountMerge(userId);
+  } catch (error) {
+    console.error('Error loading the two-accounts question for /home:', error);
+    return null;
+  }
+}
+
 export default async function Home({ searchParams }) {
   const session = await getSession();
 
@@ -96,7 +109,7 @@ export default async function Home({ searchParams }) {
 
   const user = session.user;
   const firstName = user.name?.split(' ')[0];
-  const [slics, support, iconDue, welcome, askHomeBase, year] = await Promise.all([
+  const [slics, support, iconDue, welcome, askHomeBase, year, twoAccounts] = await Promise.all([
     getAllSlics(),
     unthankedSupport(user.id),
     iconNoticeDue(user.id),
@@ -104,6 +117,7 @@ export default async function Home({ searchParams }) {
     STAFF_ROLES.includes(user.role) ? roleNotice(user.id) : null,
     homeBaseMissing(user),
     getDriverYearCard(session),
+    accountMerge(user.id),
   ]);
 
   return (
@@ -118,6 +132,17 @@ export default async function Home({ searchParams }) {
         </>
       }
     >
+      {twoAccounts && (
+        <AccountMergeCard
+          question={twoAccounts}
+          user={{
+            id: user.id,
+            email: user.email,
+            driverVerified: user.driverVerified === true,
+            bmcMember: user.bmcMember === true,
+          }}
+        />
+      )}
       {welcome && <WelcomeCard notice={welcome} areas={areasOf(session)} firstName={firstName} />}
       {support && <SupportThanks support={support} firstName={firstName} />}
       <InstallNudge />

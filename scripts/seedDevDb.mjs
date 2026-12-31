@@ -37,7 +37,7 @@ const PLAN = {
   drop: [
     'accounts', 'sessions', 'verification_tokens', 'push-subscriptions', 'password-resets',
     'rateLimits', 'bmc-events', 'driver-claims', 'cover-disputes', 'bid-drivers', 'bid-jobs',
-    'bid-sleepers', 'cover', 'cover-notices', 'route-suggestions',
+    'bid-sleepers', 'cover', 'cover-notices', 'route-suggestions', 'account-merges',
   ],
 };
 

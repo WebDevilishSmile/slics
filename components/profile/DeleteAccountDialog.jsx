@@ -25,7 +25,10 @@ import {
 
 const CONFIRM_WORD = 'DELETE';
 
-function DeleteAccountDialog({ open, onClose, userId, commentCount }) {
+// `email`, `lookupCount` and `losses` (what goes for good, "membership") are
+// for someone choosing which of two accounts to delete
+// (home/AccountMergeCard.jsx): they say which one this is.
+function DeleteAccountDialog({ open, onClose, userId, commentCount, email = null, lookupCount = null, losses = [] }) {
   const [confirmText, setConfirmText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState('');
@@ -72,13 +75,24 @@ function DeleteAccountDialog({ open, onClose, userId, commentCount }) {
       fullWidth
       maxWidth='xs'
     >
-      <DialogTitle id='delete-account-title'>Delete your account?</DialogTitle>
+      <DialogTitle id='delete-account-title'>{email ? 'Delete this account?' : 'Delete your account?'}</DialogTitle>
       <DialogContent>
+        {email && (
+          <DialogContentText sx={{ mb: 1.5, overflowWrap: 'anywhere' }}>
+            This is the account for <strong>{email}</strong>. Your other account isn&apos;t touched.
+          </DialogContentText>
+        )}
         <DialogContentText>
           This permanently removes your profile, your{' '}
           <strong>{commentLabel}</strong>, your votes on other comments, and
-          your SLIC lookup history. This cannot be undone.
+          your SLIC lookup history
+          {lookupCount !== null && ` (${lookupCount} lookup${lookupCount === 1 ? '' : 's'})`}. This cannot be undone.
         </DialogContentText>
+        {losses.length > 0 && (
+          <Alert severity='warning' sx={{ mt: 2 }}>
+            You&apos;d lose this account&apos;s {losses.join(' and ')}. Combine them instead to keep it.
+          </Alert>
+        )}
         <TextField
           label={`Type ${CONFIRM_WORD} to confirm`}
           value={confirmText}

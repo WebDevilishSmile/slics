@@ -32,6 +32,9 @@ Built and live, waiting on a check or a step only Tiago can do.
       aloud, Step by step and the two documents now on production (`SLIC-DIRECTIONS.md`)
 - [ ] **Sheet conventions:** print `print/ON-CALL-SHEET-CONVENTIONS.pdf` for dispatch. The
       digests and blank-row reading it describes are live (checked 2026-11-13)
+- [ ] **Merging accounts** (stage 1 built 2026-12-31, `ACCOUNT-MERGE.md`): in Possible
+      duplicates, press "Not the same person" on the Sr. pair, then ask one real pair and see
+      how they answer
 - [ ] **Cover reports** (built 2026-11-07, none filed yet): send a test report from
       `/covers` on a phone, check the push, the menu badge, the `/admin` banner and
       `/admin/cover/reports`, then Delete it (`COVER-BIDDING.md` → "Reference only and
@@ -76,10 +79,8 @@ Built and live, waiting on a check or a step only Tiago can do.
 
 ## Next
 
-- [ ] **Merging two accounts of one person** (planned 2026-12-31, `ACCOUNT-MERGE.md`): the super
-      admin asks from Possible duplicates, and and the driver combines them (a yes
-      from both, signed in) or deletes the spare one. Answer its four open questions, then
-      stage 1 (ask, answer and delete; merges nothing)
+- [ ] **Merging accounts, stage 2** (`ACCOUNT-MERGE.md`): combine the two once both said yes,
+      with the undo (stage 3) built and run on the dev copy first
 
 Covers stage 3 is on hold (Waiting).
 

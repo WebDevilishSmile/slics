@@ -16,6 +16,7 @@ import { softInputSx, softToggleSx } from '@/components/utility/soft';
 import { STAFF_ROLES } from '@/constants';
 import { homeBaseLabel } from '@/lib/homeBase';
 import { duplicateGroups } from '@/lib/similarNames';
+import DuplicatePair from './DuplicatePair';
 import UserCard from './UserCard';
 
 const USERS_PER_PAGE = 10;
@@ -84,7 +85,11 @@ function writeView({ q, members, admins, verified, duplicates, home, sort, page 
   window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
 }
 
-function UserList({ users, viewCounts = {} }) {
+const pairKey = (a, b) => [a._id, b._id].sort().join(':');
+
+// `merges` (getAccountMerges) is what was decided about pairs of possible
+// duplicates; `canMerge` (the super admin) shows what can be done about them.
+function UserList({ users, viewCounts = {}, merges = [], confirmedIds = [], canMerge = false }) {
   const [view, setView] = useState(readView);
 
   useEffect(() => {
@@ -147,7 +152,22 @@ function UserList({ users, viewCounts = {} }) {
   // Possible duplicates (lib/similarNames.js), found among every account. A
   // set shows whole when any account in it fits the search and filters, its
   // most used account first.
-  const allGroups = useMemo(() => duplicateGroups(users), [users]);
+  // Pairs that aren't one person, by the super admin or a driver's answer, are
+  // left out, and listed under "Dismissed".
+  const mergeByPair = useMemo(() => new Map(merges.map((merge) => [merge.pair, merge])), [merges]);
+  const confirmed = useMemo(() => new Set(confirmedIds), [confirmedIds]);
+  const allGroups = useMemo(
+    () =>
+      duplicateGroups(users, (a, b) =>
+        ['dismissed', 'declined'].includes(mergeByPair.get(pairKey(a, b))?.status),
+      ),
+    [users, mergeByPair],
+  );
+  const [showDismissed, setShowDismissed] = useState(false);
+  const dismissed = merges
+    .filter((merge) => ['dismissed', 'declined'].includes(merge.status))
+    .map((merge) => ({ merge, users: merge.ids.map((id) => users.find((user) => user._id === id)) }))
+    .filter((entry) => entry.users.every(Boolean));
   const shownIds = new Set(filteredUsers.map((user) => user._id));
   const groups = view.duplicates
     ? allGroups
@@ -309,6 +329,21 @@ function UserList({ users, viewCounts = {} }) {
                 {group.users.map((user) => (
                   <UserCard key={user._id} user={user} viewCount={viewCounts[user._id] ?? 0} showAccount />
                 ))}
+                {canMerge &&
+                  group.pairs.map((pair) => {
+                    const key = pairKey(...pair);
+                    const merge = mergeByPair.get(key) ?? null;
+                    return (
+                      <DuplicatePair
+                        key={`${key}-${merge?.status}`}
+                        users={pair}
+                        merge={merge}
+                        viewCounts={viewCounts}
+                        confirmed={confirmed}
+                        named={group.pairs.length > 1}
+                      />
+                    );
+                  })}
               </Box>
             ))
           : pagedUsers.map((user) => (
@@ -319,6 +354,28 @@ function UserList({ users, viewCounts = {} }) {
               />
             ))}
       </Box>
+
+      {view.duplicates && canMerge && dismissed.length > 0 && (
+        <Box component='section' aria-label='Dismissed' sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <Chip
+            size='medium'
+            label={`Dismissed (${dismissed.length})`}
+            clickable
+            aria-pressed={showDismissed}
+            sx={[softToggleSx, { alignSelf: 'flex-start' }]}
+            onClick={() => setShowDismissed((shown) => !shown)}
+          />
+          {showDismissed &&
+            dismissed.map(({ merge, users: pair }) => (
+              <Box key={merge.id}>
+                <Typography sx={{ fontWeight: 600 }}>
+                  {[...new Set(pair.map((user) => user.name))].join(' and ')}
+                </Typography>
+                <DuplicatePair users={pair} merge={merge} viewCounts={viewCounts} confirmed={confirmed} named />
+              </Box>
+            ))}
+        </Box>
+      )}
 
       {/* Pagination */}
       {pageCount > 1 && (

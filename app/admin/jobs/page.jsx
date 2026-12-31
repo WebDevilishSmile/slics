@@ -10,6 +10,7 @@ import {
   getJobChanges,
   getJobsSyncState,
   getSheetJobs,
+  getUnseenJobChanges,
   serializeJobChanges,
   serializeSheetJobs,
 } from '@/lib/db/sheetJobs';
@@ -24,16 +25,18 @@ const CHANGES_PAGE = 100;
 // refreshes (docs/ON-CALL-SHEET-SYNC.md, stage 2). Reads MongoDB only; the
 // Refresh button reads the sheet. Under it, whether the sheet's notifier and
 // the automatic reads are working (stage 3).
-async function Jobs() {
+async function Jobs({ searchParams }) {
   const session = await getAreaSession('jobs');
   if (!session) return <NoAccess />;
 
-  const [jobs, changes, syncState, health, seenAt] = await Promise.all([
+  const { view } = await searchParams;
+  const seenAt = await getJobChangesSeenAt(session.user.id);
+  const [jobs, changes, syncState, health, unseen] = await Promise.all([
     getSheetJobs(),
     getJobChanges({ limit: CHANGES_PAGE }),
     getJobsSyncState(),
     getSheetSyncHealth({ today: todayInNewYork() }),
-    getJobChangesSeenAt(session.user.id),
+    getUnseenJobChanges(seenAt),
   ]);
 
   return (
@@ -67,6 +70,8 @@ async function Jobs() {
             changes={serializeJobChanges(changes)}
             moreChanges={changes.length === CHANGES_PAGE}
             seenAt={seenAt}
+            newCount={unseen.count}
+            initialView={view === 'changes' ? 'changes' : 'jobs'}
           />
         </HydrationGuard>
       </Paper>

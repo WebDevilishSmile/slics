@@ -12,7 +12,7 @@ const JOBS_SHOWN = 4;
 
 // The /admin banner for Jobs-tab changes the admin hasn't seen
 // (docs/ON-CALL-SHEET-SYNC.md, stage 3 alerts): "3 job changes since you last
-// looked (LV56, BE11)", the newest 3, and a way to /admin/jobs, which clears it.
+// looked (LV56, BE11)", the newest 3, and a way to the Changes view on /admin/jobs, which clears it.
 // `count`, `jobs` and `latest` come from getUnseenJobChanges. Renders nothing
 // when there's nothing new.
 export default function JobChangesNotice({ count, jobs, latest }) {
@@ -26,7 +26,7 @@ export default function JobChangesNotice({ count, jobs, latest }) {
       actions={
         <Button
           component={Link}
-          href='/admin/jobs'
+          href='/admin/jobs?view=changes'
           endIcon={<ChevronRightOutlined />}
           sx={[softRaisedSmall, softPressSx, { px: 2.5, minHeight: '2.75rem', ml: 1 }]}
         >

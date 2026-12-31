@@ -294,6 +294,9 @@ Replaces the photo upload with a **Refresh** button for the week picked on the c
     Description / Seniority) and "Show older". Tapping a change opens its job.
   - **All jobs**, searchable by job, driver or route: a table when wide, cards on a phone.
   - A job dialog with details, schedule (start / hours / miles) and that job's history.
+  - Since 2026-12-31 the feed and the jobs are two views, **All jobs** (the default) and
+    **Changes** (`?view=changes`, where the banner and the push link), with the number of new
+    changes on the Changes button.
   - Components are in `components/admin/sheetJobs/`.
 - [x] **Navigation.** `['/admin/jobs', 'Jobs']` in `PAGE_TITLES`; `/admin` already links
   to it.
@@ -367,14 +370,15 @@ alert, and since 2026-10-14 so do cover weeks.
   - **Banner on `/admin`:** `components/admin/sheetJobs/JobChangesNotice.jsx`, a
     `SoftNotice`:
     - "**3 job changes** since you last looked (LV56, BE11)", the latest 3 on one line
-      each, and "View changes" → `/admin/jobs`.
+      each, and "View changes" → `/admin/jobs?view=changes`.
     - Nothing when the count is 0.
   - **Menu badge** (`components/header/UserMenu.jsx`, admins only):
     - A numbered `Badge` on the Admin row and a dot on the menu button.
     - The text changes too ("3 job changes"), not color alone.
     - The count lives in `lib/jobChangesStore.js` (the `lib/tipsStore.js` pattern),
       fetched from `/unseen` when the path changes.
-  - **Clearing:** opening `/admin/jobs` POSTs `/seen` with its newest change's `seenAt`
+  - **Clearing:** opening the Changes view on `/admin/jobs` (since 2026-12-31; the whole page
+    before) POSTs `/seen` with its newest change's `seenAt`
     (only when that's newer than the mark) and zeroes the store (`markJobChangesSeen` in
     `lib/jobChangesStore.js`). A version counter drops any count fetched before the POST
     lands. The feed puts a "New" label on changes after the mark the page opened with,

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Box,
+  Button,
   ButtonBase,
   Table,
   TableBody,
@@ -25,6 +26,7 @@ import {
   softPressSx,
   softRaised,
   softTableSx,
+  softToggleSx,
 } from '@/components/utility/soft';
 import JobChangesFeed from './JobChangesFeed';
 import SheetJobDialog from './SheetJobDialog';
@@ -103,17 +105,35 @@ function JobCard({ job, onOpen }) {
   );
 }
 
-// The saved Jobs tab: a searchable list of jobs (a table when wide, cards on a
-// phone), each opening its details and history, and the Changes feed.
+// The saved Jobs tab, one view at a time (since 2026-12-31): All jobs, a
+// searchable list (a table when wide, cards on a phone), and Changes, the feed
+// of what changed. A job in either opens its details and history. The view is
+// in the URL (`?view=changes`, where the alerts link), so a reload keeps it.
 // `seenAt` is the admin's mark from before this visit (null: all new), so the
-// changes after it keep their "New" label until the page is left; showing
-// them moves the mark (and clears the /admin banner and the menu badge).
-export default function SheetJobsView({ jobs, changes, moreChanges, seenAt }) {
+// changes after it keep their "New" label until the page is left. Showing the
+// Changes view moves the mark (and clears the /admin banner and the menu
+// badge); All jobs only counts the new ones on the Changes button.
+// `newCount` is how many there were when the page loaded.
+export default function SheetJobsView({ jobs, changes, moreChanges, seenAt, newCount = 0, initialView = 'jobs' }) {
+  const [view, setView] = useState(initialView);
   const [newSince] = useState(seenAt);
+  // The newest change shown so far: the count stays off the button once seen.
+  const [shownUpTo, setShownUpTo] = useState(null);
   const newest = changes[0]?.seenAt ?? null;
+  const showingChanges = view === 'changes';
   useEffect(() => {
-    if (newest && (!newSince || newest > newSince)) markJobChangesSeen(newest);
-  }, [newest, newSince]);
+    if (!showingChanges || !newest) return;
+    setShownUpTo(newest);
+    if (!newSince || newest > newSince) markJobChangesSeen(newest);
+  }, [showingChanges, newest, newSince]);
+  const unseen = newest && (!shownUpTo || newest > shownUpTo) ? newCount : 0;
+
+  const choose = (next) => {
+    setView(next);
+    // The browser's own history call: the page has everything already
+    // (lib/lookupUrl.js does the same).
+    window.history.replaceState(null, '', next === 'changes' ? '?view=changes' : window.location.pathname);
+  };
 
   const theme = useTheme();
   const wide = useMediaQuery(theme.breakpoints.up('md'));
@@ -143,15 +163,35 @@ export default function SheetJobsView({ jobs, changes, moreChanges, seenAt }) {
     );
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <JobChangesFeed
-        initial={changes}
-        initialMore={moreChanges}
-        newSince={newSince}
-        onOpenJob={setOpenJob}
-      />
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box role='group' aria-label='Show' sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+        {[
+          ['jobs', 'All jobs'],
+          ['changes', unseen > 0 ? `Changes (${unseen} new)` : 'Changes'],
+        ].map(([key, label]) => (
+          <Button
+            key={key}
+            aria-pressed={view === key}
+            onClick={() => choose(key)}
+            sx={[softToggleSx, { minHeight: '2.75rem', px: 2.5, borderRadius: 999 }]}
+          >
+            {label}
+          </Button>
+        ))}
+      </Box>
 
-      <Box component='section' aria-labelledby='sheet-jobs-heading'>
+      {/* Hidden rather than unmounted, so each view keeps its search, filter
+          and loaded pages. */}
+      <Box hidden={!showingChanges}>
+        <JobChangesFeed
+          initial={changes}
+          initialMore={moreChanges}
+          newSince={newSince}
+          onOpenJob={setOpenJob}
+        />
+      </Box>
+
+      <Box component='section' aria-labelledby='sheet-jobs-heading' hidden={showingChanges}>
         <Typography id='sheet-jobs-heading' variant='h6' component='h3'>
           All jobs ({jobs.length})
         </Typography>

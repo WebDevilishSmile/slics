@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { recordLookup } from '@/lib/commentPrompt';
+import { cameWithPageLoad } from '@/lib/pageLoad';
 import { recordRecentLookup } from '@/lib/recentLookups';
 import { withViewTransition } from '@/lib/viewTransition';
 
@@ -26,9 +27,13 @@ function Main({ slics, commentsCount, viewCount: initialViewCount = 0, user }) {
   const findSlic = useCallback(
     (numSlic, alpha = null) => {
       if (!numSlic) return null;
-      const matches = slics.filter((s) => s.numSlic.toString() === String(numSlic));
+      const matches = slics.filter(
+        (s) => s.numSlic.toString() === String(numSlic),
+      );
       return (
-        (alpha && matches.find((s) => String(s.alphaSlic) === alpha)) || matches[0] || null
+        (alpha && matches.find((s) => String(s.alphaSlic) === alpha)) ||
+        matches[0] ||
+        null
       );
     },
     [slics],
@@ -73,7 +78,8 @@ function Main({ slics, commentsCount, viewCount: initialViewCount = 0, user }) {
   const countForSlic =
     slic && String(slic.numSlic) === urlSlic ? commentsCount : undefined;
 
-  // Track each unique slic view
+  // Track each unique slic view. `restored` tells the server this one was
+  // already in the URL when the app opened, so nobody looked it up just now.
   useEffect(() => {
     if (slic && slic.numSlic !== prevSlicNumRef.current) {
       prevSlicNumRef.current = slic.numSlic;
@@ -82,7 +88,10 @@ function Main({ slics, commentsCount, viewCount: initialViewCount = 0, user }) {
       fetch('/api/users/me/track-view', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ numSlic: slic.numSlic }),
+        body: JSON.stringify({
+          numSlic: slic.numSlic,
+          restored: cameWithPageLoad(slic.numSlic),
+        }),
       })
         .then((r) => r.json())
         .then((data) => {

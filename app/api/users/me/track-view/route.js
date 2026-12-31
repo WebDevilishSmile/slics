@@ -4,21 +4,24 @@ import { recordSlicView } from '@/lib/db/slicViews';
 
 export const runtime = 'nodejs';
 
-// POST `{ numSlic }` — /home reports each SLIC it shows. A repeat of the
-// driver's latest lookup within 30 minutes isn't recorded again (see
-// recordSlicView). Responds `{ slicViews }`, the lifetime lookup count.
+// POST `{ numSlic, restored? }` — /home reports each SLIC it shows. A repeat of
+// the driver's latest lookup isn't recorded again within 30 minutes, or at any
+// age when `restored` (it came back with a reopened app; see recordSlicView).
+// Responds `{ slicViews }`, the lifetime lookup count.
 export async function POST(req) {
   try {
     const { session, denied } = await requireUser();
     if (denied) return denied;
 
-    const { numSlic } = await req.json();
+    const { numSlic, restored } = await req.json();
 
     if (!numSlic) {
       return NextResponse.json({ error: 'numSlic is required' }, { status: 400 });
     }
 
-    const { total } = await recordSlicView(session.user.id, numSlic);
+    const { total } = await recordSlicView(session.user.id, numSlic, {
+      restored: restored === true,
+    });
 
     return NextResponse.json({ slicViews: total }, { status: 200 });
   } catch (error) {

@@ -4,6 +4,7 @@
 //
 //   npm run year:badges             # production (MONGODB_URI)
 //   npm run year:badges -- --dev    # the dev copy (DEV_MONGODB_URI)
+//   npm run year:badges -- --repeat=30   # as if YEAR_CARD.repeatMinutes were 30
 //
 // It counts the way the card does (lib/db/yearCard.js, lib/db/yearBadges.js),
 // for drivers with enough lookups for a card, without the super admin.
@@ -12,7 +13,10 @@ import { MongoClient, ObjectId } from 'mongodb';
 import { YEAR_BADGES, YEAR_CARD } from '../constants.js';
 
 const DEV = process.argv.slice(2).includes('--dev');
-const REPEAT_MS = 30 * 60 * 1000; // REPEAT_LOOKUP_WINDOW_MS, lib/db/slicViews.js
+const repeatArg = process.argv.slice(2).find((arg) => arg.startsWith('--repeat='));
+const REPEAT_MINUTES = repeatArg ? Number(repeatArg.slice('--repeat='.length)) : YEAR_CARD.repeatMinutes;
+if (!(REPEAT_MINUTES >= 0)) throw new Error('--repeat takes a number of minutes, like --repeat=30.');
+const REPEAT_MS = REPEAT_MINUTES * 60 * 1000;
 const EXPLORER_STEPS = [20, 30, 40, 50, 75, 100];
 
 const from = new Date(YEAR_CARD.from);
@@ -92,6 +96,8 @@ async function main() {
     };
     const doers = (rows, field) => award(rows.map((row) => idOf(row[field])));
 
+    line('repeat window (minutes)', REPEAT_MINUTES);
+    line('lookups counted, all drivers', [...lookups.values()].reduce((sum, count) => sum + count, 0));
     line('drivers with a lookup', lookups.size);
     line(`with a card (${YEAR_CARD.minLookups}+ lookups)`, cards.size);
 

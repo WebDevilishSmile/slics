@@ -37,6 +37,11 @@ export const BMC_COFFEE_PRICE = 5;
 // a card covers a whole year. Drivers see the banner from `showFrom` until
 // `showUntil`, once YEAR_CARD_OPEN's switch is on; the super admin sees it any
 // time before `showUntil`. A driver with fewer than `minLookups` has no card.
+// `repeatMinutes`: the same SLIC again within this long counts once on the card
+// and for the Top lookups badge. It's wider than the 30 minutes lookups are
+// logged by, because a reopened app logged its last SLIC again until 2026-12-31
+// (lib/pageLoad.js). It only changes how the card counts, never a stored lookup:
+// set it to 30 to undo it. `npm run year:badges -- --repeat=30` compares.
 export const YEAR_CARD = {
   year: 2026,
   from: '2026-01-01T05:00:00.000Z',
@@ -45,6 +50,7 @@ export const YEAR_CARD = {
   showFrom: '2026-12-31T05:00:00.000Z',
   showUntil: '2027-01-18T05:00:00.000Z',
   minLookups: 10,
+  repeatMinutes: 120,
 };
 // The badges on the year-end card, and what each one takes (lib/yearCard.js
 // lists them in the order they're picked, lib/db/yearBadges.js ranks). At most

@@ -56,7 +56,7 @@ function Evidence({ label, children }) {
 }
 
 // What the roster (`drivers`) says about the claimed employee ID, and where
-// that roster row is on the sheet (`sheet`, from the merge on /admin/drivers).
+// that roster row is on the sheet (`sheet`, from getRosterOnSheet in lib/db/drivers.js).
 // A hint only: drivers come from the sheets, and the roster isn't kept for
 // everyone.
 function RosterHint({ roster, sheet }) {

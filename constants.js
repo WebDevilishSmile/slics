@@ -655,12 +655,6 @@ export const STAFF_AREAS = [
     links: [{ href: '/admin/cover', label: 'Covers' }],
   },
   {
-    key: 'drivers',
-    label: 'Drivers',
-    description: 'The driver roster: employee IDs, seniority dates and phones.',
-    links: [{ href: '/admin/drivers', label: 'Drivers' }],
-  },
-  {
     key: 'gyms',
     label: 'Planet Fitness',
     description: 'The list of truck-accessible gyms.',

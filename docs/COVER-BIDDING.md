@@ -48,8 +48,8 @@ doesn't do covers never has to.
 - **Drivers come from the sheets, not the roster.** An account is linked to the driver's
   name as the sheet spells it (`DOE, JANE`): the cover tabs' pick sections and the Jobs
   tab's `Driver` column. The `drivers` roster is only a hint beside a claim, matched by
-  employee ID. Since the roster is merged with the sheet (`/admin/drivers`,
-  `lib/driverRoster.js`), that hint also names the roster row's driver on the sheet, and
+  employee ID. The roster is matched to the sheet
+  (`lib/driverRoster.js`), so that hint also names the roster row's driver on the sheet, and
   the queue preselects it.
 - **An admin verifies, and every verification is on record.** A driver claims their name,
   their UPS email (`employee_id@ups.com`, read for the employee ID; nothing is sent to it)

@@ -53,7 +53,6 @@ const PAGE_TITLES = [
   ['/admin/super/features', 'Features'],
   ['/admin/super/email', 'Email'],
   ['/admin/super', 'Super Admin'],
-  ['/admin/drivers', 'Drivers'],
   ['/admin/cover/drivers', 'Cover Drivers'],
   ['/admin/cover/jobs', 'Cover Jobs'],
   ['/admin/cover/lists', 'Cover Lists'],

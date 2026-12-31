@@ -76,7 +76,7 @@ of it (types and lengths) is in #11.
 | Accounts: name, email, phone, bcrypt hash, role, areas, membership, home base | `users`, `accounts` | The user (their own), staff with the Users area |
 | Tips, places, comments and votes | `comments`, `places`, `placeComments` | Any signed-in driver (first name and avatar only) |
 | Lookup history | `slicViews` | The user (their own, members only) and the admin |
-| The driver roster: ~270 real people, with name, employee ID, seniority date and personal phone, including people with no account | `drivers` | Staff with the Drivers area |
+| The driver roster: ~270 real people, with name, employee ID, seniority date and personal phone, including people with no account | `drivers` | Nobody lists it since `/admin/drivers` was removed (2026-12-31); staff with the Driver claims area see the one row that matches a claim's employee ID |
 | Driver verification, cover picks and lists, the on-call sheet's names and statuses | `driver-claims`, `cover-*`, `sheet-jobs` | Staff. A verified driver sees jobs with no names, and only their own row and list |
 | Push devices, sent email, the admin audit | `push-subscriptions`, `push-log`, `admin_audit` | The super admin |
 | Staff power: edit the dataset, roles, moderation, email everyone | `users.role`, `users.superAdmin`, `app-settings` roles | Staff, per area |
@@ -373,8 +373,8 @@ flips are recorded in `bmc-events`.
 - **Moderation:** staff deleting *another* driver's tip, place or comment (the Comments
   area). Record `comment.deleted` and `place.deleted` with ids, the SLIC and the author's
   id, never the text, only when the deleter isn't the author.
-- **The roster** (employee IDs, phones): driver create, edit, link, unlink and delete.
-  Record `driver.*` with the field *names* changed, never the values.
+- ~~The roster~~: the app no longer writes it (`/admin/drivers` and `/api/drivers*` were
+  removed on 2026-12-31).
 
 **Dropped from the plan:** a transaction around SLIC history. On a live app, a failed
 history write turning a good save into a failed one is worse than a rare gap in history.
@@ -629,8 +629,8 @@ not built.
   field it describes.
 - Data minimization is a review question: "do we need to store this?" Employee IDs, full
   phone numbers and per-lookup rows are the three to keep asking about.
-- A request to correct or remove roster data has an owner: Tiago. Edit or delete the row on
-  `/admin/drivers`.
+- A request to correct or remove roster data has an owner: Tiago. Edit or delete the row in
+  Atlas (`OPERATIONS.md`); `/admin/drivers` was removed on 2026-12-31.
 
 ---
 

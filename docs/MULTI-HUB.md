@@ -680,7 +680,7 @@ To copy into `SECURITY.md` when stage 2 lands:
 - The check is an isolation test on the dev database: a fake second hub, `TESTPA`, with
   its own drivers, picks, a claim and a list.
   - Signed in as TESTPA's admin, `/admin/cover/*`, `/admin/driver-claims`,
-    `/admin/drivers`, `/admin/jobs` and `/covers` show nothing from BETPA. The reverse
+    `/admin/jobs` and `/covers` show nothing from BETPA. The reverse
     holds too.
   - A tip posted from TESTPA on a shared SLIC does show for BETPA.
 

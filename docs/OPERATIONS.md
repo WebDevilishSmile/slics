@@ -183,7 +183,9 @@ their next request.
 - If they have an account, they can delete it themselves from their profile. That removes
   their tips (a placeholder stays where others replied), votes, views, place comments and
   sign-in links.
-- For the roster, delete their `drivers` row on `/admin/drivers`.
+- For the roster, correct or delete their `drivers` row in Atlas (Browse Collections →
+  `drivers`, find them by `name` or `employeeId`). The app's page for it, `/admin/drivers`,
+  was removed on 2026-12-31.
 - Names also appear in the sheet-derived collections (`cover-bid-picks`, `sheet-jobs`,
   `sheet-job-changes`). Those mirror the sheet, so the sheet's owner has to remove them
   at the source.

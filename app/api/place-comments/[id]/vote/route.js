@@ -2,6 +2,11 @@ import { requireUser } from '@/lib/authz';
 import { ObjectId } from 'mongodb';
 import { NextResponse } from 'next/server';
 import { votePlaceComment } from '@/lib/db/places';
+import { checkRateLimit } from '@/lib/rateLimit';
+
+// A vote is a toggle, so this only stops a script hammering it (SECURITY.md #24).
+const VOTE_LIMIT = 60;
+const VOTE_WINDOW_MS = 10 * 60 * 1000;
 
 // POST `{ voteType: 'up' | 'down' | null }` — any signed-in driver, one vote
 // per comment; voting the other way moves it, null takes it back.
@@ -23,6 +28,18 @@ export async function POST(request, { params }) {
   const voteType = body?.voteType ?? null;
   if (!['up', 'down', null].includes(voteType)) {
     return NextResponse.json({ error: 'Invalid vote type' }, { status: 400 });
+  }
+
+  const rate = await checkRateLimit({
+    key: `place-vote:${session.user.id}`,
+    limit: VOTE_LIMIT,
+    windowMs: VOTE_WINDOW_MS,
+  });
+  if (!rate.ok) {
+    return NextResponse.json(
+      { error: 'You are voting too quickly. Please wait a moment.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } },
+    );
   }
 
   try {

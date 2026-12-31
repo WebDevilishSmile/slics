@@ -359,6 +359,9 @@ sign in process should be in the /sign-in page.
 
 ## Security (`SECURITY.md`)
 
+- [x] **#24** `track-view`: check `numSlic` and add a limit, plus limits on votes and
+      `add-phone` (done 2026-12-31: 300 lookups an hour, 60 votes per 10 minutes, 20 profile
+      saves an hour; #11's name and phone rules on `add-phone` with it)
 - [x] **#32** open redirect: `safeCallbackUrl` lets `/%09/evil.com` through to
       `router.push` after a password sign-in (done 2026-12-31: it resolves the URL and
       compares origins)

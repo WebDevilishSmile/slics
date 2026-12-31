@@ -10,6 +10,9 @@ with the detail. Items move **Inbox → Ideas → Next → Now → done**, and a
 
 <!-- Add anything here, any wording. -->
 
+- [ ] **Check for Users with duplicate accounts** Users create accounts using different email addresses. I would like to have a filtering option in the admin/users page that shows all users with the same name or similar name.
+- [ ] **Jobs Page** Make sure the jobs are coming from the new Google Sheet. Also, let's put the changes and the table separately. It is too cluttered otherwise.
+
 ---
 
 ## Now
@@ -153,7 +156,6 @@ item's risk and change risk. In this order:
 
 - [ ] **#31** what's left: Next 16 by 2027-01-31 (Platform), `@vercel/blob` 3, `mongodb` 7
       once the adapter allows; merge Dependabot's PRs as they come
-- [ ] **#24** `track-view`: check `numSlic` and add a limit (unbounded writes from any account)
 - [ ] **#15** unique indexes on `users.email`, `accounts`, `slics.numSlic` (no duplicates
       on production, checked 2026-12-31)
 - [ ] **#20** console checklist; first the dev database (`DEV-DATABASE.md`, stages 1–2 done
@@ -163,7 +165,7 @@ item's risk and change risk. In this order:
       since 2026-12-31) once nobody misses them, and `slics-beta` (a redirect to
       www.slics.app since 2026-12-31) once it has done its job; remove the old sites from
       the Google OAuth client
-- [ ] then #11, #17, #13 step 3, #27, #25; #12 step 2 after Next 16
+- [ ] then #11 (the SLIC form's field types), #17, #13 step 3, #27, #25; #12 step 2 after Next 16
 - [ ] Decide: retire #14's rest, #16, #18 and #21's TTL (`SECURITY.md` section 4)
 
 ---

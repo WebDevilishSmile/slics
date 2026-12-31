@@ -48,21 +48,20 @@ suite.
 | Order | # | Item | Risk | Change risk | Effort |
 |---|---|---|---|---|---|
 | 1 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
-| 2 | 24 | `track-view` takes any size and any number of writes from any account | 🟠 Medium | Low | XS |
-| 3 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
-| 4 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
-| 5 | 33 | Old deployments: none is public since 2026-12-31 (`slics-beta` redirects to www.slics.app, `slics-final` and `slics5` are behind Vercel Authentication). Left: delete the projects and Supabase, and clean up the OAuth redirect URIs | 🟡 Low | Low | XS |
-| 6 | 11 | The last unchecked inputs: profile names and phone, SLIC field types | 🟡 Low | Low | S |
-| 7 | 17 | Audit rows for moderation deletes and roster edits | 🟡 Low | Low | S |
-| 8 | 13 | Delete the Supabase bucket; check a PDF upload by its bytes | 🟡 Low | Low | XS |
-| 9 | 27 | "Sign out everywhere" for one account; trim the token | 🟡 Low | Medium | S |
-| 10 | 12 | CSP step 2: nonces instead of `'unsafe-inline'`, after Next 16 | 🟡 Low | High | M |
-| 11 | 25 | An `engines` field, pinned to the project's Node version | 🟡 Low | Low | XS |
+| 2 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
+| 3 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
+| 4 | 33 | Old deployments: none is public since 2026-12-31 (`slics-beta` redirects to www.slics.app, `slics-final` and `slics5` are behind Vercel Authentication). Left: delete the projects and Supabase, and clean up the OAuth redirect URIs | 🟡 Low | Low | XS |
+| 5 | 11 | The last unchecked inputs: SLIC field types and lengths (profile names and phone done 2026-12-31) | 🟡 Low | Low | S |
+| 6 | 17 | Audit rows for moderation deletes and roster edits | 🟡 Low | Low | S |
+| 7 | 13 | Delete the Supabase bucket; check a PDF upload by its bytes | 🟡 Low | Low | XS |
+| 8 | 27 | "Sign out everywhere" for one account; trim the token | 🟡 Low | Medium | S |
+| 9 | 12 | CSP step 2: nonces instead of `'unsafe-inline'`, after Next 16 | 🟡 Low | High | M |
+| 10 | 25 | An `engines` field, pinned to the project's Node version | 🟡 Low | Low | XS |
 
 **Proposed to retire** (section 4): the rest of #14, #16, #18, and #21's TTL.
 
 **New on 2026-12-31:** #31, #32 and #33. #32 and most of #31 were fixed the same day, and #32
-is in Done. #10 moved to Done: the SLIC PATCH route allowlists its fields, and what's left
+is in Done. #24 was fixed the same day too, with #11's profile half. #10 moved to Done: the SLIC PATCH route allowlists its fields, and what's left
 of it (types and lengths) is in #11.
 
 ---
@@ -192,36 +191,6 @@ January.
 
 **Keeping it working:** every bump so far stayed on its own line. Roll back with
 `git revert` and a redeploy.
-
----
-
-### [ ] 24. Rate-limit coverage: `track-view` takes unbounded writes
-
-**Risk:** 🟠 Medium (`track-view`), 🟡 Low (the rest) · **Change risk:** Low · **Effort:** XS
-
-`POST /api/users/me/track-view` takes a `numSlic` of any type and any size, and inserts a
-`slicViews` row for each call with no limit. The 30-minute rule only skips the same SLIC
-twice in a row. Because sign-up is open, anyone can make an account and fill Atlas with
-rows of up to 4.5 MB each (Vercel's request cap). The whole database is 6 MB today
-(2026-12-31), so a few thousand calls could reach the cluster's storage cap and stop
-writes for every driver. There are also 209 existing rows with a non-string `numSlic`,
-left by older code.
-
-The other routes still without a limit are low harm:
-- Tip and place-comment votes: a toggle, one vote per driver.
-- `add-phone`: a driver's own profile.
-
-The BMC webhook has had an IP limit since 2026-10-10.
-
-**Fix:**
-
-1. **In `track-view`,** turn `numSlic` into a string and require
-   `/^[A-Za-z0-9]{1,12}$/` (the SLIC tag rule since 12/6), else 400.
-2. Add `checkRateLimit({ key: \`track-view:${userId}\`, limit: 300, windowMs: 60 * 60_000 })`.
-   Over the limit, answer 200 with the current count and record nothing, so `/home`'s
-   counter never shows an error. `components/home/Main.jsx` already ignores a reply with
-   no `slicViews`.
-3. **Votes:** 60 per 10 minutes per driver. **`add-phone`:** 20 an hour.
 
 ---
 
@@ -370,10 +339,9 @@ Since the audit, every newer route validates its body:
 
 These are what's left (re-checked 2026-12-31):
 
-- **`PATCH /api/users/[id]/add-phone`:** first and last names have no length cap.
-  Registration caps them at 60, and a tip shows the first name to every driver. `phone` can
-  be any string of any length. Use registration's name rule, and the 10-digit rule
-  `PhoneField` already enforces in the browser.
+- ~~**`PATCH /api/users/[id]/add-phone`:**~~ done 2026-12-31 with #24: names are capped at
+  registration's 60 (`ACCOUNT_NAME_MAX_LENGTH`), and a phone is empty or 10 digits, saved
+  as `(610) 555-0134`, the shape of all 14 phones on production.
 - **SLIC create and edit (staff only):** the field names are allowlisted (#10), but not
   their types or lengths (`name`, `phone`, `address.*`, `directions`). `numSlic` and
   `alphaSlic` could arrive as objects in `createSlic`'s `$or` lookup. Add one
@@ -837,6 +805,36 @@ name).
 
 The data layer throws `HttpError` (`lib/httpError.js`) for the messages meant for the
 caller, and `errorResponse` turns anything else into a plain 500.
+
+### [x] 24. Rate-limit coverage: `track-view` took unbounded writes
+
+**Was:** 🟠 Medium · **Done:** 2026-12-31.
+
+- **The hole:** `POST /api/users/me/track-view` took a `numSlic` of any type and size and
+  saved a `slicViews` row for every call, with no limit. With open sign-up, anyone could
+  make an account and fill Atlas (6 MB in all on 2026-12-31) with rows of up to 4.5 MB each
+  until the cluster's storage cap stopped writes for every driver.
+- **The fix:**
+  - `numSlic` must be a string or number matching `/^[A-Za-z0-9]{1,12}$/`, the SLIC tag
+    rule, else 400. It's saved as a string, like every row of `slics.numSlic` (364 of
+    364), which the History page joins on. A body that isn't JSON is a 400, not a 500.
+  - 300 calls an hour per driver (`track-view:<userId>`). Over it nothing is saved and the
+    answer is the same `{ slicViews }`, so `/home`'s counter never shows an error.
+  - Tip and place-comment votes: 60 per 10 minutes per driver (`vote:`, `place-vote:`),
+    429 with `Retry-After`. Both buttons already undo the vote and say so.
+  - `add-phone`: 20 saves an hour per caller (`add-phone:`), with #11's name and phone rules.
+- **Checked** on a build against the dev copy, as its plain `+driver` account: a valid
+  SLIC 200; the same SLIC as a number counted as a repeat (one row, a string); an object,
+  13 characters, 1 MB, `18-09`, a missing value and a non-JSON body 400. After 300 more
+  calls a new SLIC wasn't saved and the count held. The 61st vote on a tip and on a place
+  comment got 429, the vote left taken back. `add-phone`: `610.555.0134` saved as
+  `(610) 555-0134`, a partial number, a 1 MB phone and a 61-character name 400, the 21st
+  save 429.
+- **Left as it was:** 210 old `slicViews` rows store `numSlic` as a number, so the History
+  page can't show their SLIC's name. Converting them is a production write, Tiago's call.
+
+**Rule:** a route that writes a row per call gets a per-driver limit and a type and length
+check on every field it stores.
 
 ### [x] 26. Vote arrays and privacy wording
 

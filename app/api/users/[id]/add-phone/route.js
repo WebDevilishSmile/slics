@@ -2,12 +2,31 @@ import { hasArea, requireUser } from '@/lib/authz';
 import clientPromise from '@/lib/db/client'; // Use clientPromise for consistency and safety
 import { ObjectId } from 'mongodb';
 import { NextResponse } from 'next/server';
+import { ACCOUNT_NAME_MAX_LENGTH } from '@/constants';
+import { formatPhoneNumber } from '@/lib/format';
+import { checkRateLimit } from '@/lib/rateLimit';
 
 export const runtime = 'nodejs';
+
+// Far more saves than editing a profile takes (SECURITY.md #24).
+const SAVE_LIMIT = 20;
+const SAVE_WINDOW_MS = 60 * 60 * 1000;
 
 export async function PATCH(req, { params }) {
   const { session, denied } = await requireUser();
   if (denied) return denied;
+
+  const rate = await checkRateLimit({
+    key: `add-phone:${session.user.id}`,
+    limit: SAVE_LIMIT,
+    windowMs: SAVE_WINDOW_MS,
+  });
+  if (!rate.ok) {
+    return NextResponse.json(
+      { error: 'Too many changes. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } },
+    );
+  }
 
   const { id: userId } = await params;
 
@@ -60,6 +79,28 @@ export async function PATCH(req, { params }) {
     );
   }
 
+  // Registration's limit for names (lib/registration.js), SECURITY.md #11.
+  if (
+    isUpdatingName &&
+    (firstName.trim().length > ACCOUNT_NAME_MAX_LENGTH ||
+      lastName.trim().length > ACCOUNT_NAME_MAX_LENGTH)
+  ) {
+    return NextResponse.json(
+      { error: `Names can be at most ${ACCOUNT_NAME_MAX_LENGTH} characters.` },
+      { status: 400 },
+    );
+  }
+
+  // A phone is empty or a whole US number, saved as PhoneField writes it:
+  // (610) 555-0134, the shape of every phone on production (2026-12-31).
+  const phoneDigits = typeof phone === 'string' ? phone.replace(/\D/g, '') : '';
+  if (typeof phone === 'string' && phoneDigits.length !== 0 && phoneDigits.length !== 10) {
+    return NextResponse.json(
+      { error: 'Enter a 10-digit phone number, or leave it empty.' },
+      { status: 400 },
+    );
+  }
+
   const db = (await clientPromise).db(); // Correctly await clientPromise
   const usersCollection = db.collection('users');
 
@@ -68,7 +109,7 @@ export async function PATCH(req, { params }) {
     const updateDoc = { $set: {} };
 
     if (phone !== undefined) {
-      updateDoc.$set.phone = phone;
+      updateDoc.$set.phone = formatPhoneNumber(phoneDigits);
     }
 
     if (isUpdatingName) {

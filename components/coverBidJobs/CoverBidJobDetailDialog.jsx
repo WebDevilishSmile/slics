@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import ListToggle from './ListToggle';
+import { withRouteBreaks } from '@/components/utility/routeBreaks';
 import { softInset, softPressSx } from '@/components/utility/soft';
 import { DAY_FIELDS, DAY_LABELS, DAY_COLORS, formatDayValue } from '@/lib/dayFormat';
 import { displayJobName, displayName } from '@/lib/names';
@@ -96,9 +97,9 @@ export default function CoverBidJobDetailDialog({ job, open, onClose, list = nul
             <Typography
               variant='body2'
               color='text.secondary'
-              sx={{ whiteSpace: 'pre-line' }}
+              sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}
             >
-              {job.description || '—'}
+              {job.description ? withRouteBreaks(job.description) : '—'}
             </Typography>
 
             {list && <ListToggle job={job} list={list} variant='button' />}

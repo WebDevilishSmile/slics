@@ -4,6 +4,7 @@ import { Box, ButtonBase, Typography } from '@mui/material';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { DAY_FIELDS, DAY_LABELS } from '@/lib/dayFormat';
 import { isPicked, rowIssues } from '@/lib/coverBidJobRow';
+import { withRouteBreaks } from '@/components/utility/routeBreaks';
 import { softPressSx, softRaised } from '@/components/utility/soft';
 import {
   HiddenLabel,
@@ -14,15 +15,6 @@ import {
 } from '@/components/coverBidJobs/jobGrid';
 import { isNameNote } from '@/lib/nameNote';
 import { displayJobName, displayName } from '@/lib/names';
-
-// Route codes ("BETPA>VVSPA>…") have no spaces, so let lines break after
-// each ">" rather than mid-code.
-const withRouteBreaks = (text) =>
-  text
-    .split('>')
-    .flatMap((part, i, parts) =>
-      i < parts.length - 1 ? [`${part}>`, <wbr key={i} />] : [part]
-    );
 
 // One job on a phone or a narrow window: the whole row, read-only, at a size
 // that can be read (all seven days and the full description). Tapping it opens

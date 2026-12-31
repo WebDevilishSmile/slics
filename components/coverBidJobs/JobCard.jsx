@@ -9,6 +9,7 @@ import {
   Typography,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { withRouteBreaks } from '@/components/utility/routeBreaks';
 import { softRaised } from '@/components/utility/soft';
 import { DAY_COLORS, DAY_LABELS, formatDayValue } from '@/lib/dayFormat';
 import { HiddenLabel, hiddenSx, PickedLabel, pickedSx } from './jobGrid';
@@ -114,9 +115,9 @@ function JobCard({ title, action, days, description, picked = false, hidden = fa
               variant='caption'
               component='p'
               color='text.secondary'
-              sx={{ lineHeight: 1.6, whiteSpace: 'pre-line' }}
+              sx={{ lineHeight: 1.6, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}
             >
-              {description}
+              {withRouteBreaks(description)}
             </Typography>
           </AccordionDetails>
         </Accordion>

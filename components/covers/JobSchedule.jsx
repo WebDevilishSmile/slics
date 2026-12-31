@@ -6,6 +6,7 @@ import { ChevronRight } from '@mui/icons-material';
 import { Box, Typography } from '@mui/material';
 
 import { DAY_FIELDS, DAY_LABELS, formatDayValue } from '@/lib/dayFormat';
+import { withRouteBreaks } from '@/components/utility/routeBreaks';
 import { softInset, softPressSx, softRaisedSmall } from '@/components/utility/soft';
 
 // A job's week as a pressed-in well (lib/driverWeek.js jobSchedule, shaped by
@@ -156,8 +157,8 @@ export default function JobSchedule({ schedule, weekEnding = null, today = null 
         );
       })}
       {schedule.description && (
-        <Typography variant='body2' sx={{ whiteSpace: 'pre-line' }}>
-          {schedule.description}
+        <Typography variant='body2' sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
+          {withRouteBreaks(schedule.description)}
         </Typography>
       )}
       {offDays.length > 0 && working.length > 0 && (

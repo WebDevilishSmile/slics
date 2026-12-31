@@ -22,6 +22,7 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
+import { withRouteBreaks } from '@/components/utility/routeBreaks';
 import { DAY_FIELDS, DAY_LABELS } from '@/lib/dayFormat';
 import { softInset, softPressSx, softTableSx } from '@/components/utility/soft';
 import { describeJobChange } from './jobChangeText';
@@ -143,7 +144,7 @@ export default function SheetJobDialog({ jobName, job, onClose }) {
                   color='text.secondary'
                   sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}
                 >
-                  {job.description || '—'}
+                  {job.description ? withRouteBreaks(job.description) : '—'}
                 </Typography>
               </Box>
             </>

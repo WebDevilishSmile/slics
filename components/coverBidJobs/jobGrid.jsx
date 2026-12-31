@@ -5,6 +5,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import PlaylistAddCheckIcon from '@mui/icons-material/PlaylistAddCheck';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import { withRouteBreaks } from '@/components/utility/routeBreaks';
 import { softRaised } from '@/components/utility/soft';
 import { DAY_COLORS, DAY_LABELS, formatDayValue } from '@/lib/dayFormat';
 
@@ -141,7 +142,7 @@ export const descriptionColumn = {
   flex: 1,
   sortable: false,
   renderCell: ({ value }) => (
-    <Tooltip title={value} arrow placement='top'>
+    <Tooltip title={value ? withRouteBreaks(value) : ''} arrow placement='top'>
       <Typography variant='caption' component='p' noWrap>
         {value}
       </Typography>

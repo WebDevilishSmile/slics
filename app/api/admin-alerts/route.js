@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { hasArea, requireStaff } from '@/lib/authz';
+import { hasArea, isSuperAdmin, requireStaff } from '@/lib/authz';
 import { getOpenDisputeCount } from '@/lib/db/coverDisputes';
 import { getOpenCoverReportSummary } from '@/lib/db/coverReports';
 import { getUnseenCoverJobChanges } from '@/lib/db/coverJobChanges';
@@ -8,6 +8,7 @@ import { getUnseenJobChanges } from '@/lib/db/sheetJobs';
 import { getOpenReportSummary } from '@/lib/db/slicReports';
 import { getOpenRouteSuggestionSummary } from '@/lib/db/routeSuggestions';
 import { countHomeBaseRequests } from '@/lib/db/homeBase';
+import { countLockedOut } from '@/lib/db/lockedOut';
 import { getCoverChangesSeenAt, getJobChangesSeenAt } from '@/lib/db/users';
 
 // Every count behind the staff header-menu badge, in one call
@@ -20,7 +21,8 @@ import { getCoverChangesSeenAt, getJobChangesSeenAt } from '@/lib/db/users';
 // caller has (docs/archive/STAFF-ROLES.md), and is 0 otherwise.
 // 200 { success, data: { jobChanges, coverJobChanges, openReports,
 // pendingClaims, openDisputes, openCoverReports, openRouteSuggestions,
-// homeBaseRequests } }.
+// homeBaseRequests, lockedOut } }. `lockedOut` (drivers who can't get into
+// their other account, docs/ACCOUNT-MERGE.md) is the super admin's alone.
 export async function GET() {
   const { session, denied } = await requireStaff();
   if (denied) return denied;
@@ -39,6 +41,7 @@ export async function GET() {
       coverReports,
       routeSuggestions,
       homeBaseRequests,
+      lockedOut,
     ] = await Promise.all([
       hasArea(session, 'jobs')
         ? getJobChangesSeenAt(userId).then((since) => getUnseenJobChanges(since))
@@ -52,6 +55,7 @@ export async function GET() {
       covers ? getOpenCoverReportSummary() : none,
       hasArea(session, 'slics') ? getOpenRouteSuggestionSummary() : none,
       hasArea(session, 'users') ? countHomeBaseRequests() : 0,
+      isSuperAdmin(session) ? countLockedOut() : 0,
     ]);
     return NextResponse.json({
       success: true,
@@ -64,6 +68,7 @@ export async function GET() {
         openCoverReports: coverReports.count,
         openRouteSuggestions: routeSuggestions.count,
         homeBaseRequests,
+        lockedOut,
       },
     });
   } catch (error) {

@@ -8,6 +8,8 @@ import JobChangesNotice from '@/components/admin/sheetJobs/JobChangesNotice';
 import SlicReportsNotice from '@/components/admin/slicReports/SlicReportsNotice';
 import RouteSuggestionsNotice from '@/components/admin/routeSuggestions/RouteSuggestionsNotice';
 import HomeBaseRequestsNotice from '@/components/admin/users/HomeBaseRequestsNotice';
+import LockedOutNotice from '@/components/admin/users/LockedOutNotice';
+import { countLockedOut } from '@/lib/db/lockedOut';
 import { countHomeBaseRequests } from '@/lib/db/homeBase';
 import { getOpenRouteSuggestionSummary } from '@/lib/db/routeSuggestions';
 import { getOpenDisputeCount } from '@/lib/db/coverDisputes';
@@ -104,14 +106,26 @@ async function homeBaseRequests() {
   }
 }
 
+// Drivers who can't get into their other account (docs/ACCOUNT-MERGE.md
+// stage 4), for the super admin's banner. Same rule.
+async function lockedOutDrivers() {
+  try {
+    return await countLockedOut();
+  } catch (error) {
+    console.error('Error counting locked-out drivers for a staff hub:', error);
+    return 0;
+  }
+}
+
 // The banners and tools of a staff hub, /admin or /dispatch
 // (docs/archive/STAFF-ROLES.md), for the areas (keys) given: each area's links
 // as tiles under its group (TOOL_GROUPS), with how many are waiting on the
 // tile, and each banner read only when its area is there. `extraLinks` are the
-// last group (the super admin's hub and Email).
-export default async function StaffHub({ areas, userId, extraLinks = [], label }) {
+// last group (the super admin's hub and Email). `superAdmin` adds the banner
+// only they can act on.
+export default async function StaffHub({ areas, userId, extraLinks = [], label, superAdmin = false }) {
   const has = (key) => areas.includes(key);
-  const [jobChanges, coverJobChanges, reports, claims, disputes, coverReports, routeSuggestions, buildingChanges] = await Promise.all([
+  const [jobChanges, coverJobChanges, reports, claims, disputes, coverReports, routeSuggestions, buildingChanges, lockedOut] = await Promise.all([
     has('jobs') ? unseenJobChanges(userId) : null,
     has('covers') ? unseenCoverJobChanges(userId) : null,
     has('reports') ? openReports() : null,
@@ -120,6 +134,7 @@ export default async function StaffHub({ areas, userId, extraLinks = [], label }
     has('covers') ? openCoverReports() : null,
     has('slics') ? openRouteSuggestions() : null,
     has('users') ? homeBaseRequests() : 0,
+    superAdmin ? lockedOutDrivers() : 0,
   ]);
   const entries = areaEntries(areas);
   const groups = TOOL_GROUPS.map((group) => ({
@@ -135,7 +150,10 @@ export default async function StaffHub({ areas, userId, extraLinks = [], label }
     '/admin/routes': open(routeSuggestions?.count),
     '/admin/reports': open(reports?.count),
     '/admin/driver-claims': open(claims + disputes),
-    '/admin/users': buildingChanges ? `${buildingChanges} asked to change building` : null,
+    '/admin/users':
+      [lockedOut && `${lockedOut} locked out`, buildingChanges && `${buildingChanges} asked to change building`]
+        .filter(Boolean)
+        .join(' · ') || null,
     '/admin/jobs': jobChanges?.count ? `${jobChanges.count} new` : null,
     '/admin/cover':
       [
@@ -165,6 +183,7 @@ export default async function StaffHub({ areas, userId, extraLinks = [], label }
         {routeSuggestions && <RouteSuggestionsNotice {...routeSuggestions} />}
         {coverReports && <CoverReportsNotice {...coverReports} />}
         {has('driverClaims') && <DriverClaimsNotice count={claims} disputes={disputes} />}
+        {superAdmin && <LockedOutNotice count={lockedOut} />}
         {has('users') && <HomeBaseRequestsNotice count={buildingChanges} />}
         {jobChanges && <JobChangesNotice {...jobChanges} />}
         {coverJobChanges && <CoverJobChangesNotice {...coverJobChanges} />}

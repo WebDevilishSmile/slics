@@ -13,6 +13,8 @@ account that keeps the tips, history and sign-ins of both.
   days.
 - **To undo one:** `npm run account:unmerge` lists them, then `-- <id> --dry-run`, then
   `-- <id>` (`OPERATIONS.md`).
+- **Stage 4 built 2026-12-31:** a driver who can't get into the other account asks for help,
+  and the super admin decides.
 - Question 4 (a driver starting it from `/profile`) is still open.
 
 ## Why
@@ -33,6 +35,11 @@ And on starting it:
 > I know for a fact there is a pair of drivers with the same name but one is Sr. So maybe a
 > dismissal in the possible duplicates, with a recheck button to run the check again
 
+And once the merge was built:
+
+> can a user choose to recommend deleting the other account, maybe they are locked out of
+> that email account...
+
 So a pair can be dismissed ("Not the same person"). The list is worked out again on every
 load, so instead of a recheck there's "Dismissed (N)" with **Put back**. It's the pair that's
 dismissed, not the name: a third account with it still shows. And Sr and Jr are now two
@@ -50,7 +57,8 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
 ## Ground rules
 
 - **The admin only asks. The person decides.** No admin, the super admin included, can
-  merge two accounts without both answers.
+  merge two accounts without both answers. The one exception is deleting an account its
+  owner is locked out of (stage 4), which the super admin does after talking to them.
 - **A yes counts only from inside the account.** Each account answers while signed in to
   it. The email and the `/home` card only point there. That one rule covers the ways this
   could go wrong:
@@ -61,7 +69,8 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
   only "another account with a similar name". Not its email, its join date or its use.
 - **Deleting needs only that account's answer,** and only ever deletes the account they're
   signed in to: it's their own account, and they could already do it from `/profile`. The
-  other account is never touched.
+  other account is never touched. Asking for the other one to be deleted (stage 4) only
+  asks: the app can't tell a locked-out driver from someone with the same name.
 - **One no ends it,** and the pair isn't suggested again. The other account is told only
   that nothing changed.
 - **The kept account needs a confirmed email or Google.** Otherwise a mistyped address's
@@ -182,6 +191,36 @@ Deleting the merged row is what signs it out everywhere, the way account deletio
       account. The restored account's password is blank, which no sign-in matches, so it needs
       a reset link or Google. A value changed on the kept account since is left alone, and
       the script says so.
+
+### Stage 4: Locked out of the other account
+
+- [x] After their yes, the card has **I can't get into it**, with an optional note (300
+      characters). `POST /api/users/me/account-merge` `{ answer: 'locked-out', note }` saves
+      `help: { from, note, status, at }` on the request, once, and gives the question 30 more
+      days. The card then says we're looking into it, and nothing about the other account.
+- [x] The super admin (nobody else) gets a banner on `/admin`, the menu badge, and both
+      accounts side by side at the top of `/admin/users` (`admin/users/LockedOutRequests.jsx`),
+      with what they need to tell whether it's one person. **Talk to the driver first.** Then:
+      - **Reset link**, when the other account has a password: they get in, say yes there and
+        keep everything. The best answer when it's possible.
+      - **Delete the other account**, its email typed to confirm. Always the other one, never
+        the one that asked, and never staff.
+      - **Decline.** The card says we couldn't confirm it's theirs, and nothing changed.
+- [x] **Deleting waits 7 days** (`LOCKED_OUT_WAIT_DAYS`), and that address is emailed from
+      `tiago@slics.app` first: sign in and tap Keep this account, or reply. It doesn't say who
+      asked. If the email couldn't be sent, the request says so. "I talked to them: skip the
+      7 days" deletes it now, with no email.
+- [x] What stops it: any answer from inside that account (its card says when it goes, with
+      **Keep this account** and **Both are mine, combine them**, and comes back on every visit),
+      the driver changing their mind, **Cancel deletion**, or a lookup made with the account
+      since it was scheduled. After a lookup, the request goes back to the super admin with a warning.
+- [x] The daily cron deletes what's due (`runDueDeletions`, `lib/db/lockedOut.js`) through
+      `deleteUserAccount`, so it can go up to a day after the 7. **It can't be undone:** the
+      30-day undo is for merges only.
+- [x] `POST /api/account-merges/[id]/locked-out` `{ action: decline | cancel | schedule |
+      delete, confirmEmail }`, `requireSuperAdmin()`. In `admin_audit` first:
+      `accountMerge.lockedOutDeclined`, `.deletionScheduled`, `.deletionCancelled`, and
+      `user.deleted` when it goes.
 
 ### With each stage
 

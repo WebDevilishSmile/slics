@@ -59,6 +59,7 @@ import { turnOffThisDevice } from '@/lib/pushDevice';
 import { useOpenReportsCount } from '@/lib/slicReportsStore';
 import { useOpenRouteSuggestionsCount } from '@/lib/routeSuggestionsStore';
 import { useHomeBaseRequestsCount } from '@/lib/homeBaseRequestsStore';
+import { useLockedOutCount } from '@/lib/lockedOutStore';
 import { useOpenCoverReportsCount } from '@/lib/coverReportsStore';
 import { userHasArea } from '@/lib/staffAreas';
 
@@ -198,6 +199,7 @@ function UserMenu({ user, features, creatorMode = null, hasYearCard = null, sign
   const openCoverReports = useOpenCoverReportsCount();
   const openRouteSuggestions = useOpenRouteSuggestionsCount();
   const homeBaseRequests = useHomeBaseRequestsCount();
+  const lockedOut = useLockedOutCount();
   const alerts =
     jobChanges +
     coverJobChanges +
@@ -206,7 +208,8 @@ function UserMenu({ user, features, creatorMode = null, hasYearCard = null, sign
     openDisputes +
     openCoverReports +
     openRouteSuggestions +
-    homeBaseRequests;
+    homeBaseRequests +
+    lockedOut;
   const alertsText = [
     jobChanges && `${jobChanges} job change${jobChanges === 1 ? '' : 's'}`,
     coverJobChanges && `${coverJobChanges} cover job change${coverJobChanges === 1 ? '' : 's'}`,
@@ -218,6 +221,7 @@ function UserMenu({ user, features, creatorMode = null, hasYearCard = null, sign
       `${openRouteSuggestions} route suggestion${openRouteSuggestions === 1 ? '' : 's'}`,
     homeBaseRequests &&
       `${homeBaseRequests} building change${homeBaseRequests === 1 ? '' : 's'}`,
+    lockedOut && `${lockedOut} locked-out driver${lockedOut === 1 ? '' : 's'}`,
   ]
     .filter(Boolean)
     .join(', ');

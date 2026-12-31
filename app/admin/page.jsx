@@ -21,6 +21,7 @@ async function AdminPage() {
         <StaffHub
           areas={areasOf(session)}
           userId={session.user.id}
+          superAdmin={isSuperAdmin(session)}
           // Admins and Supporters live under the hub (lib/authz.js). Email is
           // its page too, linked here as well so it's one tap from /admin.
           extraLinks={

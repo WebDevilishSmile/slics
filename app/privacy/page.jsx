@@ -355,6 +355,7 @@ export default function PrivacyPage() {
             'A password reset link is kept only as a one-way hash, and only until it is used or expires: 30 minutes for a link sent by email, 24 hours for one from the administrator.',
             'A link that confirms your email address is kept the same way, until it is used or after 24 hours.',
             'If we ask whether you have two accounts, a record of the question and the answers is kept until either account is deleted, so we don’t ask again after a no.',
+            'If you tell us you can’t get into your other account, we may delete it for you once we’ve talked to you. We usually email that address 7 days before, so whoever uses the account can keep it. Your note is kept with the question.',
             'If you combine two accounts, we keep a copy of the old account’s details, without its password, for 30 days so it can be undone. Its email address stays with your account if it was confirmed, so it can’t start another one.',
             'Session cookies expire after 30 days, or as soon as you sign out.',
           ]}

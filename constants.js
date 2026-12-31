@@ -303,6 +303,11 @@ export const DRIVER_CLAIM_NOTE_MAX_LENGTH = 300;
 // (lib/db/coverDisputes.js), and the admin's answer, which the driver sees.
 export const COVER_DISPUTE_NOTE_MAX_LENGTH = 300;
 
+// "I can't get into my other account" (lib/db/lockedOut.js): the driver's
+// note, and how long the other account waits before it's deleted.
+export const LOCKED_OUT_NOTE_MAX_LENGTH = 300;
+export const LOCKED_OUT_WAIT_DAYS = 7;
+
 // "Report a problem" on /covers (lib/db/coverReports.js): what a driver can
 // say is off about a week's covers, in the order the form shows them.
 // `needsNote`: "other" says nothing on its own.

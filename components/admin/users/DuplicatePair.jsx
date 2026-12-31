@@ -40,6 +40,7 @@ function suggestKeep(users, viewCounts, confirmed) {
 const STATUS = {
   agreed: 'Both said yes. Either one can press Combine my accounts now.',
   undone: 'They were combined, then it was undone.',
+  deleting: 'One of them is being deleted.',
   expired: 'Asked, but they never both answered.',
   declined: 'One of them said it isn’t them.',
   dismissed: 'You said they’re not the same person.',

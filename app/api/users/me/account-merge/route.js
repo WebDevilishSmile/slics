@@ -3,6 +3,7 @@ import { after, NextResponse } from 'next/server';
 import { sendAccountsCombinedEmails } from '@/lib/accountMergeEmail';
 import { requireUser } from '@/lib/authz';
 import { answerAccountMerge, combineMyAccounts } from '@/lib/db/accountMerges';
+import { askLockedOut } from '@/lib/db/lockedOut';
 import { errorResponse } from '@/lib/httpError';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { siteOrigin } from '@/lib/siteOrigin';
@@ -13,6 +14,8 @@ export const maxDuration = 60;
 // have two accounts?" (docs/ACCOUNT-MERGE.md). The account is the session's,
 // never the body's, and the response says nothing about the other one until
 // both said yes. `{ answer: 'combine' }` then combines them, from either one.
+// `{ answer: 'locked-out', note }`, after a yes, asks the super admin for help
+// with an account they can't get into (lib/db/lockedOut.js).
 export async function POST(request) {
   const { session, denied } = await requireUser();
   if (denied) return denied;
@@ -36,6 +39,9 @@ export async function POST(request) {
       const origin = siteOrigin(request);
       after(() => sendAccountsCombinedEmails(accounts, origin));
       return NextResponse.json({ state: 'combined' });
+    }
+    if (body?.answer === 'locked-out') {
+      return NextResponse.json(await askLockedOut({ userId: session.user.id, note: body.note }));
     }
     if (!['yes', 'no'].includes(body?.answer)) {
       return NextResponse.json({ error: 'Answer yes or no.' }, { status: 400 });

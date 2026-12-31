@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { secretsMatch } from '@/lib/secretsMatch';
 import { syncFromSheet } from '@/lib/onCallSheetSync';
 import { snapshotCoverListTotals } from '@/lib/db/coverListTotals';
+import { runDueDeletions } from '@/lib/db/lockedOut';
 import { deleteStaleBlobs } from '@/lib/blob';
 import { EMAIL_ATTACHMENT_PREFIX } from '@/lib/emailAttachments';
 
@@ -32,6 +33,15 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  // Accounts whose 7 days are up (lib/db/lockedOut.js). First, and in its own
+  // try, so a sheet that can't be read doesn't hold them up.
+  let deletions = null;
+  try {
+    deletions = await runDueDeletions();
+  } catch (error) {
+    console.error('Error running the scheduled account deletions in the cron:', error);
+  }
+
   try {
     const { results } = await syncFromSheet({}, { source: 'cron' });
     const failed = results.filter((result) => result.status === 'error');
@@ -53,7 +63,7 @@ export async function GET(request) {
     } catch (error) {
       console.error('Error deleting stale email attachments in the cron:', error?.name ?? 'Error');
     }
-    return NextResponse.json({ success: true, data: { results, listTotals, staleAttachments } });
+    return NextResponse.json({ success: true, data: { results, listTotals, staleAttachments, deletions } });
   } catch (error) {
     console.error('Error in the on-call sheet cron sync:', error);
     return NextResponse.json({ error: "Couldn't read the sheet." }, { status: 502 });

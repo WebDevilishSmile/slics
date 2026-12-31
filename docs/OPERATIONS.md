@@ -29,7 +29,8 @@ script with `--dry-run` and a reverse twin, one commit per step.
   - Gmail's "Send mail as" for `tiago@slics.app` sends through Resend's SMTP
     (`smtp.resend.com:587`, user `resend`) with its own `Gmail send-as` key, so it signs
     with slics.app's DKIM like the app's emails.
-  - The two-accounts question (`ACCOUNT-MERGE.md`) goes from `tiago@slics.app` too.
+  - The two-accounts question (`ACCOUNT-MERGE.md`) goes from `tiago@slics.app` too, and so does the
+    warning that an account will be deleted.
   - An email in the app's look goes from `/admin/super/email` (super admin, since
     2026-11-11): Resend's API with `RESEND_API_KEY`, from `tiago@slics.app`, replies to the
     same address. It isn't in Gmail's Sent folder; "Send me a copy" BCCs the inbox.
@@ -70,7 +71,7 @@ to `.env`. In production the same keys are set on the Vercel project.
 
 | What | When | Where | Auth |
 |---|---|---|---|
-| Daily sheet re-read (Jobs + this week on), then the cover lists' anonymous weekly totals (`snapshotCoverListTotals`, `cover-list-totals`), then deletes email attachments left in Blob over a day (`deleteStaleBlobs`, `email-attachments/`) | 10:00 UTC daily (`vercel.json`), production only, sometime within that hour | `GET /api/cron/on-call-sheet-sync` | `Authorization: Bearer $CRON_SECRET`, sent by Vercel |
+| Deletes accounts whose 7-day wait is over (`runDueDeletions`, `ACCOUNT-MERGE.md` stage 4), then the daily sheet re-read (Jobs + this week on), then the cover lists' anonymous weekly totals (`snapshotCoverListTotals`, `cover-list-totals`), then deletes email attachments left in Blob over a day (`deleteStaleBlobs`, `email-attachments/`) | 10:00 UTC daily (`vercel.json`), production only, sometime within that hour | `GET /api/cron/on-call-sheet-sync` | `Authorization: Bearer $CRON_SECRET`, sent by Vercel |
 | Covers notifications (call-in reminders and, since 2026-11-15, "Your turn" on bid day; call-in and cover-jobs notices) and, since 2026-11-11, the admins' sheet digests (`lib/sheetNotices.js`: Job changes, Cover jobs and Cover picks, sent once the sheet has been quiet 15 minutes) | Every minute (`vercel.json`), production only. **Needs Vercel Pro** (the team has been on it since before 2026-10-22): a Hobby cron runs once a day, and a deploy with an every-minute one fails there | `GET /api/cron/cover-notifications` (`lib/coverNotices.js`); `?all=1` runs every part at once | `Authorization: Bearer $CRON_SECRET`, sent by Vercel |
 | Sheet notifier ping | When the sheet's `Jobs` tab or a dated tab is edited | `POST /api/webhooks/on-call-sheet` | `x-sheet-secret` = `ON_CALL_SHEET_WEBHOOK_SECRET` |
 | Buy Me a Coffee events | Every delivery (saved to `bmc-events`); membership started / cancelled also sets `bmcMember` | `POST /api/webhooks/buymeacoffee` | HMAC SHA-256 with `BMC_WEBHOOK_SECRET`, constant-time; repeats are no-ops (`BMC-SUPPORT.md`) |

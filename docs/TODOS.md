@@ -34,7 +34,8 @@ Built and live, waiting on a check or a step only Tiago can do.
       digests and blank-row reading it describes are live (checked 2026-11-13)
 - [ ] **Merging accounts** (built 2026-12-31, `ACCOUNT-MERGE.md`): in Possible
       duplicates, press "Not the same person" on the Sr. pair, then ask one real pair and
-      check the kept account once they combine
+      check the kept account once they combine. If a driver says they can't get into the
+      other one, it's at the top of Users (stage 4)
 - [ ] **Cover reports** (built 2026-11-07, none filed yet): send a test report from
       `/covers` on a phone, check the push, the menu badge, the `/admin` banner and
       `/admin/cover/reports`, then Delete it (`COVER-BIDDING.md` → "Reference only and

@@ -6,12 +6,14 @@ account that keeps the tips, history and sign-ins of both.
 
 ## Status
 
-- **Stage 1 built 2026-12-31:** ask, answer and delete, plus dismissing a pair. Nothing is
-  combined yet: two yeses wait as `agreed` until stage 2.
-- Stages 2 (the merge) and 3 (undo) aren't built. Questions 1 and 2 at the bottom are
-  answered; 3 and 4 can wait for stage 2.
-- Before the first question on production: `npm run db:indexes` (the unique index on
-  `openIds` is what holds an account to one open question).
+- **All three stages built 2026-12-31:** ask, answer, delete and dismiss a pair (stage 1);
+  the merge (2); the undo (3), run on the dev copy before the merge shipped.
+- Needs its indexes on production (`npm run db:indexes`): `openIds` holds an account to one
+  open question, and the TTL on `undoUntil` is what deletes a merge's saved copy after 30
+  days.
+- **To undo one:** `npm run account:unmerge` lists them, then `-- <id> --dry-run`, then
+  `-- <id>` (`OPERATIONS.md`).
+- Question 4 (a driver starting it from `/profile`) is still open.
 
 ## Why
 
@@ -65,8 +67,8 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
 - **The kept account needs a confirmed email or Google.** Otherwise a mistyped address's
   owner could reset the password of an account that now holds both histories. Stage 1 refuses
   to keep an unconfirmed account when the other one is confirmed. When neither is, the
-  question still goes out, because deleting the spare one is a good answer too; **stage 2
-  must check again before it combines anything**.
+  question still goes out, because deleting the spare one is a good answer too. The merge
+  checks again, and the card says to confirm the kept email first.
 - **All or nothing, and reversible for 30 days.**
 - **Refused:** staff (change them to Driver first, as for deleting), a super admin, the
   super admin's own account, and two accounts verified as different drivers.
@@ -96,14 +98,16 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
    link (both exist).
 5. **Merge.** The second yes shows what will happen, now that both sides are proven: which
    email they'll sign in with and what's combined. **Combine my accounts** does it.
-6. **After.** The merged account is signed out everywhere. The kept one shows a
-   confirmation, and both addresses get a "Your accounts were combined" email with how to
-   undo it (reply to `tiago@slics.app`).
+   Either account can press it.
+6. **After.** The merged account is signed out everywhere. The card confirms it, and each
+   **confirmed** address gets a "Your SLICs accounts were combined" email with how to undo it
+   (reply to `tiago@slics.app`). An unconfirmed one gets nothing: it may be a stranger's, and
+   the email names both.
 
 ## What moves
 
 Ids are strings in some collections and `ObjectId`s in others (`deleteUserAccount` in
-`lib/db/users.js` has the full list and is the checklist to keep in step with).
+`lib/db/users.js` and `MOVES` in `lib/db/mergeAccounts.mjs` are the two lists to keep in step).
 
 | Data | What happens |
 |---|---|
@@ -114,7 +118,7 @@ Ids are strings in some collections and `ObjectId`s in others (`deleteUserAccoun
 | Lookups (`slicViews`), with notes and hidden rows | Move. The count becomes the total |
 | Verified driver (`users.driver`) and claims | The kept account's, or the merged one's when it has none. The key is unique, so it's taken off one before it's put on the other |
 | Cover lists (one per week) | Move for weeks the kept account has none |
-| Open disputes, route suggestions | Move. Where both have one open, the kept account's stays open and the other is closed |
+| Open disputes, route suggestions | Move. Only one dispute can be open, so where both have one, the kept account's stays and the other is taken out (the undo puts it back) |
 | SLIC, cover reports | Move |
 | Membership and Buy Me a Coffee events | Events move. A member on either side is a member |
 | Phone, picture, home building | Fill in only what the kept account is missing |
@@ -155,36 +159,38 @@ sides waits as `agreed`, and the card says it's on its way.
 
 ### Stage 2: The merge
 
-- [ ] `mergeAccounts(keepId, mergeId)`: every row in the table above, in **one MongoDB
-      transaction**, with the merged `users` row deleted last. The app has no transaction
-      yet, so first check it works under the strict Stable API on the dev copy.
-- [ ] Before anything moves, save what's needed to undo it on the request: the merged
+- [x] `mergeAccounts` (`lib/db/mergeAccounts.mjs`): every row in the table above, in **one
+      MongoDB transaction**, the app's first. It works under the strict Stable API. Commands
+      inside it run one at a time. Started by `POST /api/users/me/account-merge`
+      `{ answer: 'combine' }` from either account once both said yes.
+- [x] What's needed to undo it is saved on the request in the same transaction: the merged
       `users` row without its password, the kept account's old values, and the ids moved
-      from each collection. Kept 30 days, then removed by a TTL.
-- [ ] `users.otherEmails`, read by sign-up, the Google sign-in check
+      from each collection. Kept 30 days, then the TTL deletes the row. Deleting the kept
+      account deletes it sooner. A waiting driver claim that's dropped isn't saved: it holds
+      an employee ID.
+- [x] `users.otherEmails`, read by sign-up, the Google sign-in check
       (`lib/db/accountLinking.js`) and `findMemberAccount` (`lib/db/bmcEvents.js`).
-- [ ] `accountMerge.done` in `admin_audit`, with counts and no emails.
-- [ ] The confirmation screen and the "combined" email.
+- [x] `accountMerge.done` in `admin_audit`, with counts and no emails.
+- [x] The confirmation screen and the "combined" email.
 
 Deleting the merged row is what signs it out everywhere, the way account deletion does.
 
 ### Stage 3: Undo
 
-- [ ] `npm run account:unmerge -- <request id>`, dry run first. It puts the row back under
+- [x] `npm run account:unmerge -- <request id>` (`scripts/unmergeAccounts.mjs`), dry run first. It puts the row back under
       its old id and moves the listed rows back. New tips and lookups stay on the kept
-      account. The restored account has no password, so it needs a reset link or Google.
-
-Build it with stage 2, and don't turn stage 2 on until an undo has been run on the dev copy.
+      account. The restored account's password is blank, which no sign-in matches, so it needs
+      a reset link or Google. A value changed on the kept account since is left alone, and
+      the script says so.
 
 ### With each stage
 
-- [ ] The privacy page (what's kept, for how long, and the email), `DATA-MODEL.md`,
+- [x] The privacy page (what's kept, for how long, and the email), `DATA-MODEL.md`,
       `OPERATIONS.md`, and the indexes in `lib/db/indexSpecs.mjs`.
 
 ## Verifying (on the dev copy)
 
-Stage 1's checks (the delete, answer, refusal and privacy ones below) passed against a
-production build on 2026-12-31. In `next dev`, React's debug data in the page can hold what a
+All of these passed on 2026-12-31, the app's side against a production build. In `next dev`, React's debug data in the page can hold what a
 server function returned, so check "nothing about the other account" on a build.
 
 - Two test accounts with something in every row of the table: after the merge, nothing in
@@ -210,7 +216,7 @@ signed in, so it isn't a way to take an account, and the undo covers it.
    has confirmed.
 2. **Who picks the account that's kept?** The super admin, by the rule above (Tiago,
    2026-12-31). Letting the driver choose adds a decision most won't care about.
-3. **How long can it be undone?** Recommended: 30 days, since that means keeping a copy of
+3. **How long can it be undone?** 30 days, since that means keeping a copy of
    the merged account's details for as long.
 4. **Could a driver ask for it themselves** ("I have another account" on `/profile`)?
    Recommended: later. It's the same request started from the other end.

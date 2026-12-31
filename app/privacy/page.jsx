@@ -247,7 +247,7 @@ export default function PrivacyPage() {
             'To run the app: signing you in, showing SLIC details, saving your tips, places and profile, and building your lookup history and year-end card, which only you see unless you share it. A badge on the card can come from comparing your totals with other drivers’; nobody is shown anyone else’s.',
             'To show who wrote a tip or comment, so drivers know where it came from.',
             'To unlock supporter features, such as the History page, when you support the app on Buy Me a Coffee.',
-            'To find two accounts that may belong to the same person, by comparing names. We may then ask both, in the app and by email, whether to combine them or delete one. Neither is told anything about the other.',
+            'To find two accounts that may belong to the same person, by comparing names. We may then ask both, in the app and by email, whether to combine them or delete one. Neither is told anything about the other unless both say they’re yours.',
             'To prevent abuse, such as scripted sign-ups or spam.',
             'To understand how the app is used and make it better.',
             'To answer your questions when you contact us.',
@@ -355,6 +355,7 @@ export default function PrivacyPage() {
             'A password reset link is kept only as a one-way hash, and only until it is used or expires: 30 minutes for a link sent by email, 24 hours for one from the administrator.',
             'A link that confirms your email address is kept the same way, until it is used or after 24 hours.',
             'If we ask whether you have two accounts, a record of the question and the answers is kept until either account is deleted, so we don’t ask again after a no.',
+            'If you combine two accounts, we keep a copy of the old account’s details, without its password, for 30 days so it can be undone. Its email address stays with your account if it was confirmed, so it can’t start another one.',
             'Session cookies expire after 30 days, or as soon as you sign out.',
           ]}
         />

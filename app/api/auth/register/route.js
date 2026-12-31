@@ -75,6 +75,15 @@ export async function POST(request) {
       );
     }
 
+    // The old address of an account combined into another
+    // (docs/ACCOUNT-MERGE.md): it would start a third.
+    if (await db.collection('users').findOne({ otherEmails: emailLower }, { projection: { _id: 1 } })) {
+      return NextResponse.json(
+        { error: 'That email’s account was combined with your other one. Sign in with the email you kept.' },
+        { status: 409 }
+      );
+    }
+
     const hashedPassword = await hashPassword(password);
 
     const { insertedId } = await db.collection('users').insertOne({

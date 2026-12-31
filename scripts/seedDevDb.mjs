@@ -223,7 +223,7 @@ async function main() {
     }));
 
     out.users = data.users.map((user, i) => {
-      const { password, driverId, image, phone, ...rest } = scrubStamps(user);
+      const { password, driverId, image, phone, otherEmails, ...rest } = scrubStamps(user);
       const [first, last] = userName(user._id).split(' ');
       const driver = user.driver
         ? { ...scrubStamps(user.driver), name: drivers.map(user.driver.name), key: nameKey(drivers.map(user.driver.name)) }

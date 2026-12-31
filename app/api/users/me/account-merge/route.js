@@ -1,13 +1,18 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 
+import { sendAccountsCombinedEmails } from '@/lib/accountMergeEmail';
 import { requireUser } from '@/lib/authz';
-import { answerAccountMerge } from '@/lib/db/accountMerges';
+import { answerAccountMerge, combineMyAccounts } from '@/lib/db/accountMerges';
 import { errorResponse } from '@/lib/httpError';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { siteOrigin } from '@/lib/siteOrigin';
+
+export const maxDuration = 60;
 
 // POST `{ answer: 'yes' | 'no' }`: the signed-in account's answer to "do you
 // have two accounts?" (docs/ACCOUNT-MERGE.md). The account is the session's,
-// never the body's, and the response says nothing about the other one.
+// never the body's, and the response says nothing about the other one until
+// both said yes. `{ answer: 'combine' }` then combines them, from either one.
 export async function POST(request) {
   const { session, denied } = await requireUser();
   if (denied) return denied;
@@ -26,6 +31,12 @@ export async function POST(request) {
 
   try {
     const body = await request.json();
+    if (body?.answer === 'combine') {
+      const { counts, ...accounts } = await combineMyAccounts(session.user);
+      const origin = siteOrigin(request);
+      after(() => sendAccountsCombinedEmails(accounts, origin));
+      return NextResponse.json({ state: 'combined' });
+    }
     if (!['yes', 'no'].includes(body?.answer)) {
       return NextResponse.json({ error: 'Answer yes or no.' }, { status: 400 });
     }

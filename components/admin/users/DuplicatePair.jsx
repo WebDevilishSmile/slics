@@ -38,7 +38,8 @@ function suggestKeep(users, viewCounts, confirmed) {
 }
 
 const STATUS = {
-  agreed: 'Both said yes. Combining them isn’t built yet.',
+  agreed: 'Both said yes. Either one can press Combine my accounts now.',
+  undone: 'They were combined, then it was undone.',
   expired: 'Asked, but they never both answered.',
   declined: 'One of them said it isn’t them.',
   dismissed: 'You said they’re not the same person.',
@@ -79,7 +80,7 @@ export default function DuplicatePair({ users, merge = null, viewCounts, confirm
     </Button>
   );
   const status = merge?.status;
-  const canAsk = !merge || status === 'expired';
+  const canAsk = !merge || status === 'expired' || status === 'undone';
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -97,7 +98,7 @@ export default function DuplicatePair({ users, merge = null, viewCounts, confirm
         {canAsk && (
           <>
             <Button aria-haspopup='dialog' disabled={busy} onClick={() => setOpen(true)} sx={buttonSx}>
-              {status === 'expired' ? 'Ask again' : 'Suggest a merge'}
+              {merge ? 'Ask again' : 'Suggest a merge'}
             </Button>
             <Button
               disabled={busy}
@@ -123,7 +124,7 @@ export default function DuplicatePair({ users, merge = null, viewCounts, confirm
         <DialogContent>
           <DialogContentText>
             Both accounts get a question on their home page and an email. Neither is told anything about the other.
-            Nothing is combined unless both say yes.
+            Nothing is combined unless both say yes, and it can be undone for 30 days.
           </DialogContentText>
           <Typography id='keep-account' variant='subtitle2' component='h3' sx={{ mt: 2.5 }}>
             Account to keep

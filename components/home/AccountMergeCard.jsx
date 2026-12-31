@@ -25,16 +25,20 @@ function snoozed(userId) {
   }
 }
 
+const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
 const buttonSx = [softPressSx, { px: 1.5, minHeight: '2.75rem' }];
 
 // Asks a driver whose name is on another account whether both are theirs
 // (docs/ACCOUNT-MERGE.md). /home renders it while the super admin's question
 // is open. They can say yes (combine), delete the account they're signed in
 // to, or say it isn't them; the other account has to say yes too. It never
-// says anything about the other account, because it may be someone else's.
+// says anything about the other account before that, because it may be someone
+// else's. Once both said yes it names the two, and combines them on a tap.
 // `question` is getMyAccountMerge's; `user` the session's.
 export default function AccountMergeCard({ question, user }) {
-  const [state, setState] = useState(question.state); // asked | waiting | agreed | declined
+  const [state, setState] = useState(question.state); // asked | waiting | agreed | combined | declined
+  const [combine, setCombine] = useState(question.combine ?? null);
   // Hidden until the snooze is read, so it never flashes.
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,7 +53,7 @@ export default function AccountMergeCard({ question, user }) {
 
   const close = () => {
     setShown(false);
-    if (state === 'declined') return;
+    if (state === 'declined' || state === 'combined') return;
     try {
       localStorage.setItem(storageKey(user.id), new Date().toISOString());
     } catch {
@@ -63,7 +67,10 @@ export default function AccountMergeCard({ question, user }) {
     const { data, error: failed } = await apiRequest('/api/users/me/account-merge', { body: { answer: value } });
     setBusy(false);
     if (failed) setError(failed);
-    else setState(data.state);
+    else {
+      if (data.combine) setCombine(data.combine);
+      setState(data.state);
+    }
   };
 
   const switchAccount = async () => {
@@ -75,7 +82,8 @@ export default function AccountMergeCard({ question, user }) {
   const title = {
     asked: 'Do you have two accounts?',
     waiting: 'Now say yes from your other account',
-    agreed: 'Both accounts said yes',
+    agreed: 'Combine your two accounts?',
+    combined: 'Your accounts are combined',
     declined: 'Thanks, nothing changes',
   }[state];
 
@@ -118,6 +126,31 @@ export default function AccountMergeCard({ question, user }) {
                 I changed my mind
               </Button>
             </>
+          ) : state === 'agreed' ? (
+            <>
+              {!combine.needsConfirming && (
+                <Button
+                  variant='contained'
+                  onClick={() => answer('combine')}
+                  disabled={busy}
+                  sx={[softContainedSx, { px: 2, ml: 1, minHeight: '2.75rem' }]}
+                >
+                  {busy ? 'Combining…' : 'Combine my accounts'}
+                </Button>
+              )}
+              <Button onClick={() => answer('no')} disabled={busy} sx={buttonSx}>
+                Don&apos;t combine
+              </Button>
+            </>
+          ) : state === 'combined' && combine.signedInTo === 'merge' ? (
+            <Button
+              variant='contained'
+              onClick={switchAccount}
+              disabled={busy}
+              sx={[softContainedSx, { px: 2, ml: 1, minHeight: '2.75rem' }]}
+            >
+              Go to sign-in
+            </Button>
           ) : null
         }
       >
@@ -136,7 +169,22 @@ export default function AccountMergeCard({ question, user }) {
         )}
         {state === 'waiting' &&
           'Sign in to it and answer the same question there, so we know both are yours. If you forgot its password, use “Forgot your password?” on the sign-in page.'}
-        {state === 'agreed' && 'We’ll combine them soon and email you when it’s done. Until then, both work as they do now.'}
+        {state === 'agreed' && (
+          <Box component='span' sx={{ overflowWrap: 'anywhere' }}>
+            You&apos;ll keep <strong>{combine.keepEmail}</strong> and sign in with it.{' '}
+            {`${count(combine.lookups, 'lookup')} and ${count(combine.tips, 'tip')}`} move to it from{' '}
+            <strong>{combine.otherEmail}</strong>, which stops being its own account.{' '}
+            {combine.needsConfirming
+              ? `First confirm ${combine.keepEmail}: sign in to it, open your profile and tap Send link.`
+              : 'You have 30 days to ask us to undo it.'}
+          </Box>
+        )}
+        {state === 'combined' && (
+          <Box component='span' sx={{ overflowWrap: 'anywhere' }}>
+            {combine.signedInTo === 'merge' ? 'From now on, sign in with ' : 'Everything is here, in '}
+            <strong>{combine.keepEmail}</strong>. We emailed you how to undo it.
+          </Box>
+        )}
         {state === 'declined' && 'We won’t ask about that account again.'}
         {error && (
           <Box component='span' role='alert' sx={{ display: 'block', color: 'error.main', mt: 0.5 }}>

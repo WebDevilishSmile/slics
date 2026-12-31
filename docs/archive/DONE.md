@@ -359,6 +359,9 @@ sign in process should be in the /sign-in page.
 
 ## Security (`SECURITY.md`)
 
+- [x] **#31** patch `next` to 15.5.31 and `mongodb` to ^6.22 (a reply mix-up between
+      requests), `npm audit fix`, and turn on Dependabot (it's off) (done 2026-12-31; what's
+      left, Next 16 among it, is in `TODOS.md` → Security)
 - [x] **#1** what was left: the GitHub Support purge (ticket #4844294) and whether to tell
       the drivers on the roster (closed by Tiago 2026-11-13)
 - [x] **#12** step 1's live check: signed-in pages, Google sign-in and the installed iPhone

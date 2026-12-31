@@ -47,9 +47,9 @@ suite.
 
 | Order | # | Item | Risk | Change risk | Effort |
 |---|---|---|---|---|---|
-| 1 | 31 | Dependencies are behind on security fixes again: a Next.js image RCE, a MongoDB driver reply mix-up, and Dependabot is off | 🔴 High | Low–Medium | S |
-| 2 | 32 | Open redirect after sign-in: a tab in `callbackUrl` gets past `safeCallbackUrl` | 🟠 Medium | Low | XS |
-| 3 | 33 | Old public deployments (`slics-beta`, `slics-final`, `slics5`) run unmaintained code with live credentials | 🟠 Medium | Low | S |
+| 1 | 32 | Open redirect after sign-in: a tab in `callbackUrl` gets past `safeCallbackUrl` | 🟠 Medium | Low | XS |
+| 2 | 33 | Old public deployments (`slics-beta`, `slics-final`, `slics5`) run unmaintained code with live credentials | 🟠 Medium | Low | S |
+| 3 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
 | 4 | 24 | `track-view` takes any size and any number of writes from any account | 🟠 Medium | Low | XS |
 | 5 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
 | 6 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
@@ -57,7 +57,7 @@ suite.
 | 8 | 17 | Audit rows for moderation deletes and roster edits | 🟡 Low | Low | S |
 | 9 | 13 | Delete the Supabase bucket; check a PDF upload by its bytes | 🟡 Low | Low | XS |
 | 10 | 27 | "Sign out everywhere" for one account; trim the token | 🟡 Low | Medium | S |
-| 11 | 12 | CSP step 2: nonces instead of `'unsafe-inline'`, with Next 16 | 🟡 Low | High | M |
+| 11 | 12 | CSP step 2: nonces instead of `'unsafe-inline'`, after Next 16 | 🟡 Low | High | M |
 | 12 | 25 | An `engines` field, pinned to the project's Node version | 🟡 Low | Low | XS |
 
 **Proposed to retire** (section 4): the rest of #14, #16, #18, and #21's TTL.
@@ -129,34 +129,69 @@ allowlists its fields, and what's left of it (types and lengths) is in #11.
 
 ### [ ] 31. Dependencies are behind on security fixes again
 
-**Risk:** 🔴 High · **Change risk:** Low (Next patch), Medium (Mongo driver minor) · **Effort:** S · **New 2026-12-31**
+**Risk:** 🟡 Low since the 2026-12-31 patch (it was 🔴 High), 🔴 High again on 2027-01-31 if the app is still on Next 15 · **Change risk:** Medium (Next 16, `@vercel/blob` 3) · **Effort:** M · **New 2026-12-31, mostly done the same day**
 
 On 2026-12-31, `npm audit --omit=dev` reported 11 problems: 4 critical, 6 high and 1
-moderate. Part 5's "audit before every deploy" hasn't been happening, and the repo's
-Dependabot alerts and security updates are **off** (GitHub API, 2026-12-31).
+moderate. Section 5's "audit before every deploy" hadn't been happening, and the repo's
+Dependabot alerts and security updates were off.
 
-| Package | Installed | Advisory | Why it matters here | Fix |
-|---|---|---|---|---|
-| `mongodb` | 6.16.0 | GHSA-77w5-j825-v4qm (high): after a timeout, a request can get **another request's database reply** | One shared `MongoClient` serves concurrent requests on Fluid compute, so one driver's request could read a reply meant for another (a user row, a session check). **Do this first.** | `^6.22.0`, a minor inside `@auth/mongodb-adapter`'s `^6` peer range |
-| `mongodb` | 6.16.0 | GHSA-qmhq-mh7j-xr7c (critical): SRV validation can redirect database traffic | Needs control of DNS for the cluster's SRV lookup. Fixed only in 7.8, which the adapter doesn't accept yet. | Accept for now. Take v7 when `@auth/mongodb-adapter` allows it |
-| `next` | 15.5.27 | GHSA-2464-fhr4-w9xw (critical): unauthenticated RCE in the image optimizer with SVG. GHSA-p3m5-59mp-jv5r (high): DoS through server actions. GHSA-f3mh-rxg3-f5g2 (moderate): an HttpOnly cookie exposed through an internal header on **Edge** routes | `next/image` is on with remote hosts, and the middleware runs on Edge. On Vercel the image optimizer runs on the platform, which reduces the first one's exposure but doesn't remove it. | `15.5.31`, a patch on the same line. It also clears the `postcss` findings #3 left for Next 16 |
-| `undici`, `cross-spawn`, `semver` | transitive (`@vercel/blob`, `sharp`) | DoS and TLS-option bugs; `cross-spawn` is Windows-only | Mostly build- or CLI-time paths | `npm audit fix` (no `--force`) |
-| `zod` (via `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-config`) | 4.1.11 | GHSA-mrhx-c7xc-m3w5 (high): memory exhaustion | It's the CLI config reader, not request handling | `@vercel/blob` 3, a major. Do it on its own with an upload test |
+**Done 2026-12-31:**
 
-**Fix:**
+- `next` and `eslint-config-next` went from 15.5.27 to 15.5.31 (still pinned exactly). That
+  fixed:
+  - the image optimizer RCE with SVG (GHSA-2464-fhr4-w9xw, critical);
+  - the server-action DoS (GHSA-p3m5-59mp-jv5r);
+  - the HttpOnly cookie exposed on Edge routes (GHSA-f3mh-rxg3-f5g2).
+- `mongodb` went from ^6.16.0 to ^6.22.0. That fixed GHSA-77w5-j825-v4qm (high): after a
+  timeout, a request could get **another request's database reply** from the shared
+  `MongoClient`. The driver is still 6.x, inside `@auth/mongodb-adapter`'s `^6` range, and
+  Stable API strict is unchanged.
+- `npm audit fix`, without `--force`, updated three transitive packages: `undici` 6.29.2,
+  `cross-spawn` 7.1.2 and `semver` 7.8.6. It also moved `@vercel/blob` from 2.8.0 to 2.9.0,
+  inside its `^2.8.0` range.
+- **Dependabot alerts and security updates are on** (GitHub API). Their PRs wait for a
+  merge, which fits deploying by pushing `main`.
+- **Checked:** `npm run build`, then the built app on `next start` against production:
+  - Signed out: the middleware's redirects worked.
+  - Signed in as the test account with a password: `/home`, a lookup, `/places`, a SLIC's
+    tips and the lookup counter all loaded through the new driver.
+  - The server log had no errors.
+- **After the deploy, on a phone:** Google sign-in, a PDF upload, an admin toggle and the
+  cover Refresh. The Refresh exercises the Mongo driver's heaviest writes.
 
-1. `npm i next@15.5.31 eslint-config-next@15.5.31 mongodb@^6.22.0`, then `npm audit fix`.
-2. `npm run build` in a scratch copy.
-3. After deploying, walk the phone checklist: both sign-in paths, a lookup, posting a tip,
-   a PDF upload, an admin toggle, and the cover Refresh. The cover Refresh exercises the
-   Mongo driver's heaviest writes.
-4. Turn on **Dependabot alerts and security updates** (repo Settings → Advanced Security).
-   Their PRs wait for a merge, which fits deploying by pushing `main`.
-5. `@vercel/blob` 3 as its own commit, testing a SLIC PDF, a SLIC document and an email
+**Left: 8 findings in 4 packages, none on a path that handles a request:**
+
+| Package | Advisory | Why it can wait | Fix |
+|---|---|---|---|
+| `mongodb` 6.22.0 | GHSA-qmhq-mh7j-xr7c (critical): SRV validation can redirect database traffic | Needs control of DNS for the cluster's SRV lookup | 7.8 or later, once `@auth/mongodb-adapter` accepts v7 |
+| `mongodb` 6.22.0 | GHSA-c5cf-gf4q-92vj (moderate): OIDC `ENVIRONMENT` confusion leaks bearer tokens | The app signs in to Atlas with the password in `MONGODB_URI`, not OIDC | Same |
+| `postcss` 8.4.31, pinned inside `next` | Four advisories (high and moderate): source-map file reads, an unescaped `</style>` | Runs only at build time, on the app's own CSS. 15.5.31 still pins it | Next 16 |
+| `zod` 4.1.11, via `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-config` | GHSA-mrhx-c7xc-m3w5 (high): memory exhaustion | It's the CLI config reader, not request handling | `@vercel/blob` 3 |
+
+**Next 15's security releases end 2027-01-31** (`nextjs.org/support-policy`, extended from
+2026-10-21). After that a new Next.js advisory has no 15.x fix, so Next 16 has to land in
+January.
+
+**Fix, what's left:**
+
+1. **Next 16 by 2027-01-31**, as its own commit, through a preview deployment first. It
+   means:
+   - production builds on Turbopack, which dev already uses (`next build --webpack` is the
+     fallback);
+   - `next lint` replaced by `eslint .`;
+   - `revalidateTag`'s new second argument in `lib/db/appSettings.js`, with an immediate
+     expiry so a feature switch still applies at once;
+   - `middleware.js` → `proxy.js`, later and on its own (the old name still works).
+
+   The nonces (#12) follow once 16 has run cleanly, so a blank page has only one
+   suspect.
+2. `@vercel/blob` 3 as its own commit, testing a SLIC PDF, a SLIC document and an email
    attachment.
+3. `mongodb` 7 once the adapter's peer range allows it.
+4. Merge Dependabot's PRs as they come (section 5).
 
-**Keeping it working:** both bumps stay on their current line, and the client's Stable
-API strict mode is unchanged. Roll back with `git revert` and a redeploy.
+**Keeping it working:** every bump so far stayed on its own line. Roll back with
+`git revert` and a redeploy.
 
 ---
 
@@ -468,8 +503,9 @@ the rest. So nonces guard against a bug that doesn't exist yet. They'd cost:
 - the nonce on `InitColorSchemeScript` and the install-prompt script in `app/layout.jsx`;
 - a full iPhone standalone test.
 
-A missed script is a blank page for drivers. **Recommendation:** do it with the Next 16
-migration (RECOMMENDATIONS #19), not before.
+A missed script is a blank page for drivers. **Recommendation:** do it after the Next 16
+migration (RECOMMENDATIONS #19, due by 2027-01-31, #31) has run cleanly, as its own change:
+then a blank page has one suspect, not two.
 
 ---
 
@@ -687,7 +723,8 @@ follow it too (`lib/routeText.js`).
 - The fail-closed behavior was checked with no `AUTH_SECRET`: every route still answered
   401.
 - `npm run lint` covers `.jsx` again.
-- The `postcss` that Next pins was left for Next 16. Next 15.5.31 now clears it (#31).
+- The `postcss` that Next pins was left for Next 16. Next 15.5.31 still pins it, so it
+  goes with Next 16 (#31).
 - **The practice this item became has lapsed. See #31.**
 
 ### [x] 4. `if (!session)` failed open; one guard

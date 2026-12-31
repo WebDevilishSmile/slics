@@ -136,8 +136,8 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 - **CI on GitHub Actions** (S, #17): build and lint on every push
 - **Schemas at the API boundary** (M, #18): zod per collection (`SECURITY.md` #11 now
   recommends per-route `validateX` functions instead)
-- **Next 16** (M, #19): with `SECURITY.md` #12's nonces (the 2026-12 audit findings are a
-  15.5 patch, #31)
+- **Next 16** (M, #19): **by 2027-01-31**, when Next 15's security releases end
+  (`SECURITY.md` #31 has the steps); #12's nonces after it, on their own
 - **Error alerts** (S, #20): a 500 on a driver's phone reaches you first
 - **Static public pages** (M): `/`, `/help`, `/privacy`, `/terms` and the 404 as static
   files, with the header's signed-in parts from the client. Less pressing on Vercel Pro
@@ -151,19 +151,19 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 Detail in `SECURITY.md` (re-evaluated 2026-12-31); its "At a glance" table has each
 item's risk and change risk. In this order:
 
-- [ ] **#31** patch `next` to 15.5.31 and `mongodb` to ^6.22 (a reply mix-up between
-      requests), `npm audit fix`, and turn on Dependabot (it's off)
 - [ ] **#32** open redirect: `safeCallbackUrl` lets `/%09/evil.com` through to
       `router.push` after a password sign-in
 - [ ] **#33** old public projects (`slics-beta`, `slics-final`, `slics5`): delete or
       protect them (ties to the Supabase bucket below)
+- [ ] **#31** what's left: Next 16 by 2027-01-31 (Platform), `@vercel/blob` 3, `mongodb` 7
+      once the adapter allows; merge Dependabot's PRs as they come
 - [ ] **#24** `track-view`: check `numSlic` and add a limit (unbounded writes from any account)
 - [ ] **#15** unique indexes on `users.email`, `accounts`, `slics.numSlic` (no duplicates
       on production, checked 2026-12-31)
 - [ ] **#20** console checklist; first the dev database (`DEV-DATABASE.md`, stages 1–2 done
       2026-11-12): stage 3, `.env.development.local` and the dev-time warning; stage 4,
       Vercel Preview on it
-- [ ] then #11, #17, #13 step 3, #27, #25; #12 step 2 waits for Next 16
+- [ ] then #11, #17, #13 step 3, #27, #25; #12 step 2 after Next 16
 - [ ] Decide: retire #14's rest, #16, #18 and #21's TTL (`SECURITY.md` section 4)
 
 ---

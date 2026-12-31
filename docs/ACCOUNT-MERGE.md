@@ -20,6 +20,10 @@ Tiago, 2026-12-31:
 > to the multiple accounts asking if this is the same person. Upon replying yes, the user
 > accounts will be merged accordingly. Keep in mind safety and privacy considerations.
 
+And the same day, on the plan:
+
+> Maybe we should ask the driver if he wants to merge both accounts or delete one...
+
 What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
 
 - In 6 of the 11, at least one account is a password account whose email was never
@@ -41,6 +45,9 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
   - a mail scanner that opens links can't say yes.
 - **Neither account learns about the other until both have said yes.** The question says
   only "another account with a similar name". Not its email, its join date or its use.
+- **Deleting needs only that account's answer,** and only ever deletes the account they're
+  signed in to: it's their own account, and they could already do it from `/profile`. The
+  other account is never touched.
 - **One no ends it,** and the pair isn't suggested again. The other account is told only
   that nothing changed.
 - **The kept account needs a confirmed email or Google.** Otherwise a mistyped address's
@@ -58,15 +65,23 @@ What production looks like (2026-12-31, counts only): 11 sets, 23 accounts.
 2. **Tell.** Each account gets a card on `/home` and an email. Sent once; one reminder can be
    sent by hand after 3 days. It expires after 30 days.
    - Card: "Do you have two accounts? Another SLICs account has a name like yours. If it's
-     also you, we can combine them." **Yes, it's me** / **No, that's not me**.
+     also you, you can combine them or delete the one you don't use." Three answers:
+     - **Combine them** (the main button): keeps the tips and history of both.
+     - **Delete this account**: for the spare one.
+     - **That's not me**.
    - Email: the same question and a link to sign in. It names nobody, because the address
      may be a stranger's: "If you don't use SLICs, ignore this email."
-3. **Answer.** After the first yes: "Now sign in to your other account and say yes there
+3. **Delete this account,** if that's the answer, opens the profile's own delete dialog
+   (`DeleteAccountDialog.jsx`), typed confirmation included. It says which account this is
+   (its email), what goes with it (N lookups, N tips) and that it can't be undone. A verified
+   driver or a member is told they'd lose that, and that combining keeps it. Afterwards the
+   request closes, and the other account's card goes away.
+4. **Combine them.** After the first yes: "Now sign in to your other account and say yes there
    too." If they can't get in, Forgot your password works, or an admin makes them a reset
    link (both exist).
-4. **Merge.** The second yes shows what will happen, now that both sides are proven: which
+5. **Merge.** The second yes shows what will happen, now that both sides are proven: which
    email they'll sign in with and what's combined. **Combine my accounts** does it.
-5. **After.** The merged account is signed out everywhere. The kept one shows a
+6. **After.** The merged account is signed out everywhere. The kept one shows a
    confirmation, and both addresses get a "Your accounts were combined" email with how to
    undo it (reply to `tiago@slics.app`).
 
@@ -99,10 +114,10 @@ address isn't saved: nobody has shown it's theirs.
 
 ## Stages
 
-### Stage 1: Ask and answer (nothing is merged yet)
+### Stage 1: Ask, answer and delete (nothing is merged yet)
 
 - [ ] `account-merges` (`lib/db/accountMerges.js`): `{ keepId, mergeId, status (asked /
-      agreed / declined / expired / merged / undone), answers: { keep, merge }, askedBy,
+      agreed / declined / deleted / expired / merged / undone), answers: { keep, merge }, askedBy,
       createdAt, expiresAt }`. One open request per account; declined pairs are remembered.
 - [ ] `POST /api/account-merges` and cancel: `requireSuperAdmin()`, both accounts re-read
       from the database, `merge.asked` in `admin_audit` first.
@@ -110,9 +125,13 @@ address isn't saved: nobody has shown it's theirs.
       only, rate-limited. The response never says who the other account is.
 - [ ] The button and its status on `/admin/users`; declined pairs leave Possible duplicates.
 - [ ] The `/home` card and the email (`lib/emailLayout.js`, through `lib/email.js`).
-- [ ] `deleteUserAccount` ends any open request.
+- [ ] **Delete this account** on the card, through the existing dialog and
+      `DELETE /api/users/[id]`. `deleteUserAccount` ends any open request, however the
+      account is deleted.
 
-It's safe to ship alone: the worst it can do is ask a question.
+It's safe to ship alone: it asks a question, and the only thing it can delete is the account
+of the person answering, the way `/profile` already does. Until stage 2, a "combine" from both
+sides waits as `agreed`, and the card says it's on its way.
 
 ### Stage 2: The merge
 
@@ -147,6 +166,8 @@ Build it with stage 2, and don't turn stage 2 on until an undo has been run on t
 - Two test accounts with something in every row of the table: after the merge, nothing in
   any collection still points at the merged id, and the totals add up.
 - Undo it: both accounts match what they were before.
+- Delete from the card: only the signed-in account goes, the request closes, and the other
+  account is unchanged.
 - A yes from only one side, a no, an expired request, and a yes sent twice at once.
 - Another signed-in account, and a signed-out request, can't answer or see the request.
 - The responses, the card and the email hold nothing about the other account.

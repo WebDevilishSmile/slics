@@ -77,8 +77,9 @@ Built and live, waiting on a check or a step only Tiago can do.
 ## Next
 
 - [ ] **Merging two accounts of one person** (planned 2026-12-31, `ACCOUNT-MERGE.md`): the super
-      admin asks from Possible duplicates, and both accounts say yes signed in. Answer its
-      four open questions, then stage 1 (ask and answer; merges nothing)
+      admin asks from Possible duplicates, and and the driver combines them (a yes
+      from both, signed in) or deletes the spare one. Answer its four open questions, then
+      stage 1 (ask, answer and delete; merges nothing)
 
 Covers stage 3 is on hold (Waiting).
 

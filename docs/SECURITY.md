@@ -47,23 +47,23 @@ suite.
 
 | Order | # | Item | Risk | Change risk | Effort |
 |---|---|---|---|---|---|
-| 1 | 32 | Open redirect after sign-in: a tab in `callbackUrl` gets past `safeCallbackUrl` | 🟠 Medium | Low | XS |
-| 2 | 33 | Old public deployments (`slics-beta`, `slics-final`, `slics5`) run unmaintained code with live credentials | 🟠 Medium | Low | S |
-| 3 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
-| 4 | 24 | `track-view` takes any size and any number of writes from any account | 🟠 Medium | Low | XS |
-| 5 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
-| 6 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
-| 7 | 11 | The last unchecked inputs: profile names and phone, SLIC field types | 🟡 Low | Low | S |
-| 8 | 17 | Audit rows for moderation deletes and roster edits | 🟡 Low | Low | S |
-| 9 | 13 | Delete the Supabase bucket; check a PDF upload by its bytes | 🟡 Low | Low | XS |
-| 10 | 27 | "Sign out everywhere" for one account; trim the token | 🟡 Low | Medium | S |
-| 11 | 12 | CSP step 2: nonces instead of `'unsafe-inline'`, after Next 16 | 🟡 Low | High | M |
-| 12 | 25 | An `engines` field, pinned to the project's Node version | 🟡 Low | Low | XS |
+| 1 | 33 | Old public deployments (`slics-beta`, `slics-final`, `slics5`) run unmaintained code with live credentials | 🟠 Medium | Low | S |
+| 2 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
+| 3 | 24 | `track-view` takes any size and any number of writes from any account | 🟠 Medium | Low | XS |
+| 4 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
+| 5 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
+| 6 | 11 | The last unchecked inputs: profile names and phone, SLIC field types | 🟡 Low | Low | S |
+| 7 | 17 | Audit rows for moderation deletes and roster edits | 🟡 Low | Low | S |
+| 8 | 13 | Delete the Supabase bucket; check a PDF upload by its bytes | 🟡 Low | Low | XS |
+| 9 | 27 | "Sign out everywhere" for one account; trim the token | 🟡 Low | Medium | S |
+| 10 | 12 | CSP step 2: nonces instead of `'unsafe-inline'`, after Next 16 | 🟡 Low | High | M |
+| 11 | 25 | An `engines` field, pinned to the project's Node version | 🟡 Low | Low | XS |
 
 **Proposed to retire** (section 4): the rest of #14, #16, #18, and #21's TTL.
 
-**New on 2026-12-31:** #31, #32 and #33. #10 moved to Done: the SLIC PATCH route
-allowlists its fields, and what's left of it (types and lengths) is in #11.
+**New on 2026-12-31:** #31, #32 and #33. #32 and most of #31 were fixed the same day, and #32
+is in Done. #10 moved to Done: the SLIC PATCH route allowlists its fields, and what's left
+of it (types and lengths) is in #11.
 
 ---
 
@@ -192,46 +192,6 @@ January.
 
 **Keeping it working:** every bump so far stayed on its own line. Roll back with
 `git revert` and a redeploy.
-
----
-
-### [ ] 32. Open redirect after sign-in
-
-**Risk:** 🟠 Medium · **Change risk:** Low · **Effort:** XS · **New 2026-12-31**
-
-`safeCallbackUrl` (`lib/callbackUrl.js`) checks for a leading `/`, `//` and a backslash.
-It doesn't check for control characters. Here's how that plays out:
-
-1. A link like `https://www.slics.app/sign-in?callbackUrl=/%09/evil.com` arrives as
-   `"/\t/evil.com"` and passes the check.
-2. The browser's URL parser drops tabs and newlines, so the value resolves to
-   `https://evil.com/` (checked with `new URL`).
-3. After a password sign-in, `SignInPanel.jsx` calls `router.push(returnTo)`. Next's app
-   router sees an external URL and navigates to it (`dispatchNavigateAction` →
-   `isExternalURL` → `handleExternalUrl`, checked in `node_modules/next`).
-4. A member who opens the link while signed in gets the same result from
-   `redirect(next)` in `app/sign-in/page.jsx`.
-
-The Google path is safe, because Auth.js puts the site's origin in front of a relative
-URL. The harm is phishing: a driver signs in on the real site and lands on a copy that says
-"wrong password, try again".
-
-**Fix:** have `safeCallbackUrl` resolve the URL and compare origins instead of matching
-strings:
-
-```js
-const BASE = 'https://slics.invalid';
-let parsed;
-try { parsed = new URL(url, BASE); } catch { return fallback; }
-if (parsed.origin !== BASE) return fallback;
-const path = parsed.pathname + parsed.search + parsed.hash;
-// …then the existing `/`, `/?` and /sign-in checks on `path`.
-```
-
-`push/compose` uses the same helper, so it's covered too.
-
-**Test:** `"/\t/evil.com"`, `"/\n/evil.com"` and `"//evil.com"` fall back.
-`/home?slic=1809` and `/covers?week=2026-12-26` pass unchanged.
 
 ---
 
@@ -885,6 +845,38 @@ The table is in `OPERATIONS.md` → "Secrets", and that's the copy to keep curre
 - `poweredByHeader` is off.
 - `/cover-bid-jobs` became a redirect.
 - `isMobileDevice` is still a user-agent sniff, used for nothing security-relevant.
+
+### [x] 32. Open redirect after sign-in
+
+**Was:** 🟠 Medium · **Found and done:** 2026-12-31.
+
+- **The hole:** `safeCallbackUrl` (`lib/callbackUrl.js`) matched strings. It checked for a
+  leading `/`, `//` and a backslash, but not for a tab or newline, which the URL parser
+  drops. So `/sign-in?callbackUrl=/%09/evil.com` arrived as `"/\t/evil.com"` and passed,
+  and a browser resolves that to `https://evil.com/`. After a password sign-in,
+  `router.push(returnTo)` in `SignInPanel.jsx` treated it as an external URL and left the
+  site. A signed-in member opening the link got the same from `redirect(next)` in
+  `app/sign-in/page.jsx`. The Google path was safe, because Auth.js puts the site's origin
+  in front. The harm was phishing: a real sign-in, then a copy of the site saying "wrong
+  password".
+- **The fix:** the value is resolved against a stand-in origin
+  (`https://slics.invalid`) and must keep it. The helper returns the resolved path, never
+  the raw string, so nothing the parser would read differently reaches `router.push` or
+  `redirect`. `/`, `/?…` and `/sign-in` still fall back, now checked on the resolved
+  path (so `/./sign-in` and `/%2e/sign-in` do too). The middleware and `push/compose` use
+  the same helper.
+- **Checked:**
+  - 23 cases on the helper. `/\t/evil.com`, `/\n/…`, `/\r/…`, `//evil.com`, `/\evil.com`
+    and `https://evil.com` fall back. `/home?slic=1809`, `/covers?week=2026-12-26`,
+    `/help#navigate` and `/home?slic=23PB&alpha=TOMVA` pass unchanged, and no passing value
+    resolves off the site.
+  - The built app: `/signin?callbackUrl=/%09/evil.com` and `/?callbackUrl=/%0a/evil.com`
+    redirect to a bare `/sign-in`. The sign-in form gets `returnTo: "/home"` for the tab
+    case and `"/home?slic=1809"` for a real path. Protected pages still carry their path
+    and query through.
+
+**Rule:** a URL someone else supplied is resolved and its origin compared, never
+string-matched (section 5, "Every route handler and page" 9).
 
 ### #14, mostly. BMC webhook
 

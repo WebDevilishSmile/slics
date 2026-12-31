@@ -151,8 +151,6 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 Detail in `SECURITY.md` (re-evaluated 2026-12-31); its "At a glance" table has each
 item's risk and change risk. In this order:
 
-- [ ] **#32** open redirect: `safeCallbackUrl` lets `/%09/evil.com` through to
-      `router.push` after a password sign-in
 - [ ] **#33** old public projects (`slics-beta`, `slics-final`, `slics5`): delete or
       protect them (ties to the Supabase bucket below)
 - [ ] **#31** what's left: Next 16 by 2027-01-31 (Platform), `@vercel/blob` 3, `mongodb` 7

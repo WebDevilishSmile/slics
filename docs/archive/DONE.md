@@ -359,6 +359,9 @@ sign in process should be in the /sign-in page.
 
 ## Security (`SECURITY.md`)
 
+- [x] **#32** open redirect: `safeCallbackUrl` lets `/%09/evil.com` through to
+      `router.push` after a password sign-in (done 2026-12-31: it resolves the URL and
+      compares origins)
 - [x] **#31** patch `next` to 15.5.31 and `mongodb` to ^6.22 (a reply mix-up between
       requests), `npm audit fix`, and turn on Dependabot (it's off) (done 2026-12-31; what's
       left, Next 16 among it, is in `TODOS.md` → Security)

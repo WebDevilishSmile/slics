@@ -28,7 +28,9 @@ import UserRole from './UserRole';
 import VerifiedBadge from '@/components/utility/VerifiedBadge';
 import { ROLE_LABELS, STAFF_ROLES } from '@/constants';
 
-function UserCard({ user: initialUser, viewCount = 0 }) {
+// `showAccount` puts the email and join date on the closed card, to tell
+// accounts with the same name apart (UserList's possible duplicates).
+function UserCard({ user: initialUser, viewCount = 0, showAccount = false }) {
   const [user, setUser] = useState(initialUser);
   const router = useRouter();
   const { data: session } = useSession();
@@ -126,18 +128,25 @@ function UserCard({ user: initialUser, viewCount = 0 }) {
           }}
         >
           {/* Name — always visible */}
-          <Typography
-            sx={{
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              flexShrink: 1,
-              minWidth: 0,
-            }}
-          >
-            {user.name}
-            {user.driverVerified && <VerifiedBadge />}
-          </Typography>
+          <Box sx={{ flexShrink: 1, minWidth: 0 }}>
+            <Typography
+              sx={{
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {user.name}
+              {user.driverVerified && <VerifiedBadge />}
+            </Typography>
+            {showAccount && (
+              <Typography variant='body2' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>
+                {user.email}
+                <br />
+                Joined {dayjs(user.created_at).format('MMM D, YYYY')}
+              </Typography>
+            )}
+          </Box>
 
           {/* Cover — hidden on xs */}
           {/* {user.cover && (

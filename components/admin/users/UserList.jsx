@@ -15,9 +15,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { softInputSx, softToggleSx } from '@/components/utility/soft';
 import { STAFF_ROLES } from '@/constants';
 import { homeBaseLabel } from '@/lib/homeBase';
+import { duplicateGroups } from '@/lib/similarNames';
 import UserCard from './UserCard';
 
 const USERS_PER_PAGE = 10;
+// Sets of possible duplicates to a page: a set is never split over two.
+const GROUPS_PER_PAGE = 5;
 
 const SORT_OPTIONS = [
   { value: 'name-asc', label: 'Name A → Z' },
@@ -46,7 +49,7 @@ const homeTest = (value) =>
   ((user) => Boolean(user.homeBase) && buildingKey(user.homeBase) === value);
 
 // The search, filters, sort and page live in the URL (?q=&members=1&admins=1
-// &verified=1&home=&sort=&page=), so Back from a user's page lands on the same list. This only
+// &verified=1&duplicates=1&home=&sort=&page=), so Back from a user's page lands on the same list. This only
 // renders on the client (HydrationGuard), so it reads the address bar itself:
 // that's right even when Back restores a cached server render.
 function readView() {
@@ -58,18 +61,20 @@ function readView() {
     members: search.get('members') === '1',
     admins: search.get('admins') === '1',
     verified: search.get('verified') === '1',
+    duplicates: search.get('duplicates') === '1',
     home: search.get('home') ?? HOME_ALL,
     sort: SORT_OPTIONS.some(({ value }) => value === sort) ? sort : DEFAULT_SORT,
     page: Number.isInteger(page) && page > 1 ? page - 1 : 0,
   };
 }
 
-function writeView({ q, members, admins, verified, home, sort, page }) {
+function writeView({ q, members, admins, verified, duplicates, home, sort, page }) {
   const search = new URLSearchParams();
   if (q) search.set('q', q);
   if (members) search.set('members', '1');
   if (admins) search.set('admins', '1');
   if (verified) search.set('verified', '1');
+  if (duplicates) search.set('duplicates', '1');
   if (home) search.set('home', home);
   if (sort !== DEFAULT_SORT) search.set('sort', sort);
   if (page > 0) search.set('page', String(page + 1));
@@ -139,13 +144,30 @@ function UserList({ users, viewCounts = {} }) {
     }
   });
 
-  const pageCount = Math.ceil(sortedUsers.length / USERS_PER_PAGE);
+  // Possible duplicates (lib/similarNames.js), found among every account. A
+  // set shows whole when any account in it fits the search and filters, its
+  // most used account first.
+  const allGroups = useMemo(() => duplicateGroups(users), [users]);
+  const shownIds = new Set(filteredUsers.map((user) => user._id));
+  const groups = view.duplicates
+    ? allGroups
+        .filter((group) => group.users.some((user) => shownIds.has(user._id)))
+        .map((group) => ({
+          ...group,
+          users: [...group.users].sort((a, b) => (viewCounts[b._id] ?? 0) - (viewCounts[a._id] ?? 0)),
+        }))
+    : [];
+
+  const pageCount = view.duplicates
+    ? Math.ceil(groups.length / GROUPS_PER_PAGE)
+    : Math.ceil(sortedUsers.length / USERS_PER_PAGE);
   // A page from the URL can outlast the users on it.
   const page = Math.min(view.page, Math.max(0, pageCount - 1));
   const pagedUsers = sortedUsers.slice(
     page * USERS_PER_PAGE,
     (page + 1) * USERS_PER_PAGE,
   );
+  const pagedGroups = groups.slice(page * GROUPS_PER_PAGE, (page + 1) * GROUPS_PER_PAGE);
 
   return (
     <Paper
@@ -205,6 +227,14 @@ function UserList({ users, viewCounts = {} }) {
             sx={softToggleSx}
             onClick={() => update({ verified: !view.verified })}
           />
+          <Chip
+            size='medium'
+            label={`Possible duplicates (${allGroups.length})`}
+            clickable
+            aria-pressed={view.duplicates}
+            sx={softToggleSx}
+            onClick={() => update({ duplicates: !view.duplicates })}
+          />
         </Box>
         <TextField
           select
@@ -220,20 +250,23 @@ function UserList({ users, viewCounts = {} }) {
             </MenuItem>
           ))}
         </TextField>
-        <TextField
-          select
-          fullWidth
-          label='Sort by'
-          value={view.sort}
-          onChange={(e) => update({ sort: e.target.value })}
-          sx={softInputSx}
-        >
-          {SORT_OPTIONS.map(({ value, label }) => (
-            <MenuItem key={value} value={value}>
-              {label}
-            </MenuItem>
-          ))}
-        </TextField>
+        {/* Possible duplicates have their own order: same names first. */}
+        {!view.duplicates && (
+          <TextField
+            select
+            fullWidth
+            label='Sort by'
+            value={view.sort}
+            onChange={(e) => update({ sort: e.target.value })}
+            sx={softInputSx}
+          >
+            {SORT_OPTIONS.map(({ value, label }) => (
+              <MenuItem key={value} value={value}>
+                {label}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
       </Box>
 
       {/* Result count */}
@@ -242,7 +275,9 @@ function UserList({ users, viewCounts = {} }) {
         color='text.secondary'
         sx={{ mb: 1.5, display: 'block' }}
       >
-        {sortedUsers.length} user{sortedUsers.length !== 1 ? 's' : ''}
+        {view.duplicates
+          ? `${groups.length} name${groups.length !== 1 ? 's' : ''} on more than one account. Two people can share a name, so check the emails and dates.`
+          : `${sortedUsers.length} user${sortedUsers.length !== 1 ? 's' : ''}`}
       </Typography>
 
       {/* User cards */}
@@ -255,13 +290,34 @@ function UserList({ users, viewCounts = {} }) {
           gap: 2,
         }}
       >
-        {pagedUsers.map((user) => (
-          <UserCard
-            key={user._id}
-            user={user}
-            viewCount={viewCounts[user._id] ?? 0}
-          />
-        ))}
+        {view.duplicates
+          ? pagedGroups.map((group) => (
+              <Box
+                key={group.key}
+                component='section'
+                aria-labelledby={`duplicates-${group.key}`}
+                sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 1.5 }}
+              >
+                <Typography
+                  id={`duplicates-${group.key}`}
+                  variant='subtitle2'
+                  component='h3'
+                  color='text.secondary'
+                >
+                  {group.users.length} accounts · {group.match === 'same' ? 'Same name' : 'Similar names'}
+                </Typography>
+                {group.users.map((user) => (
+                  <UserCard key={user._id} user={user} viewCount={viewCounts[user._id] ?? 0} showAccount />
+                ))}
+              </Box>
+            ))
+          : pagedUsers.map((user) => (
+              <UserCard
+                key={user._id}
+                user={user}
+                viewCount={viewCounts[user._id] ?? 0}
+              />
+            ))}
       </Box>
 
       {/* Pagination */}

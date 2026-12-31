@@ -29,6 +29,7 @@ script with `--dry-run` and a reverse twin, one commit per step.
   - Gmail's "Send mail as" for `tiago@slics.app` sends through Resend's SMTP
     (`smtp.resend.com:587`, user `resend`) with its own `Gmail send-as` key, so it signs
     with slics.app's DKIM like the app's emails.
+  - The two-accounts question (`ACCOUNT-MERGE.md`) goes from `tiago@slics.app` too.
   - An email in the app's look goes from `/admin/super/email` (super admin, since
     2026-11-11): Resend's API with `RESEND_API_KEY`, from `tiago@slics.app`, replies to the
     same address. It isn't in Gmail's Sent folder; "Send me a copy" BCCs the inbox.

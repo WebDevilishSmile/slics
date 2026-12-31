@@ -143,7 +143,8 @@ address isn't saved: nobody has shown it's theirs.
       only, rate-limited. The response never says who the other account is.
 - [x] The buttons and status on `/admin/users` (`admin/users/DuplicatePair.jsx`); declined and
       dismissed pairs leave Possible duplicates for "Dismissed (N)".
-- [x] The `/home` card (`home/AccountMergeCard.jsx`) and the email (`lib/accountMergeEmail.js`).
+- [x] The `/home` card (`home/AccountMergeCard.jsx`) and the email (`lib/accountMergeEmail.js`),
+      from `tiago@slics.app` so a driver can reply to it.
 - [x] **Delete this account** on the card, through the existing dialog and
       `DELETE /api/users/[id]`. `deleteUserAccount` deletes the account's rows here, so an
       open request goes with it, however the account is deleted.

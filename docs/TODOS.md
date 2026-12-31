@@ -17,12 +17,6 @@ with the detail. Items move **Inbox → Ideas → Next → Now → done**, and a
 
 Built and live, waiting on a check or a step only Tiago can do.
 
-- [ ] **Year-end card** (live since 2026-12-31, badges included; only the super admin has
-      it): try it on a phone, Share included, and link the
-      supporters under "No matching account" on `/admin/super/supporters`, or their cards
-      won't show their coffees. Then turn on "Year-end card for every driver"
-      (`/admin/super/features`). It comes down January 18, 2027 (`YEAR_CARD` in `constants.js`)
-
 - [ ] **Home buildings** (steps 1–4 built 2026-11-16, `MULTI-HUB.md` "Home base"): 202 of
       222 accounts were unknown; on 2026-12-05, 93 of 247 had answered (12 outside BETPA,
       most often BAYNJ). Watch Home buildings on `/admin/super` fill in, check each
@@ -82,7 +76,11 @@ Built and live, waiting on a check or a step only Tiago can do.
 
 ## Next
 
-Nothing committed: Covers stage 3 is on hold (Waiting).
+- [ ] **Merging two accounts of one person** (planned 2026-12-31, `ACCOUNT-MERGE.md`): the super
+      admin asks from Possible duplicates, and both accounts say yes signed in. Answer its
+      four open questions, then stage 1 (ask and answer; merges nothing)
+
+Covers stage 3 is on hold (Waiting).
 
 ---
 

@@ -286,6 +286,8 @@ sign in process should be in the /sign-in page.
 
 ## Admin pages
 
+- [x] **Admin page order:** Jobs and covers, People, Locations, Super admin (2026-12-31;
+      `TOOL_GROUPS` in `constants.js`)
 - [x] **Admin page:** the list of links is now tiles in groups (Locations, People, Jobs and
       covers, Super admin), each with an icon, what it's for and what's waiting there
       (2026-12-31; `components/admin/ToolTiles.jsx`, shared with `/dispatch`)
@@ -332,6 +334,11 @@ sign in process should be in the /sign-in page.
 
 ## UI/UX
 
+- [x] **Year-end card** (live since 2026-12-31, badges included; only the super admin has
+      it): try it on a phone, Share included, and link the
+      supporters under "No matching account" on `/admin/super/supporters`, or their cards
+      won't show their coffees. Then turn on "Year-end card for every driver"
+      (`/admin/super/features`). It comes down January 18, 2027 (`YEAR_CARD` in `constants.js`)
 - [x] `/about` isn't in the middleware's `publicPaths`, but the signed-out menu links to it,
       so a signed-out tap bounces to `/sign-in` (seen 2026-10-15 tracing CPU). Make it
       public, or hide the row signed out? (2026-10-22: made public. It shows who made the

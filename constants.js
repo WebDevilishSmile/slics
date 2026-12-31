@@ -609,9 +609,9 @@ export const ROLE_LABELS = { user: 'User', dispatch: 'Dispatch', admin: 'Admin' 
 // The headings the /admin and /dispatch hubs put their tools under, in order.
 // An area names its `group`; the super admin's own links are in 'site'.
 export const TOOL_GROUPS = [
-  { key: 'locations', label: 'Locations' },
-  { key: 'people', label: 'People' },
   { key: 'work', label: 'Jobs and covers' },
+  { key: 'people', label: 'People' },
+  { key: 'locations', label: 'Locations' },
   { key: 'site', label: 'Super admin' },
 ];
 

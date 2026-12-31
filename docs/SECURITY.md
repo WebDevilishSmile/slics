@@ -47,11 +47,11 @@ suite.
 
 | Order | # | Item | Risk | Change risk | Effort |
 |---|---|---|---|---|---|
-| 1 | 33 | Old public deployments run unmaintained code with live credentials: `slics-beta` is still public (`slics-final` and `slics5` were protected 2026-12-31) | 🟠 Medium | Low | S |
-| 2 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
-| 3 | 24 | `track-view` takes any size and any number of writes from any account | 🟠 Medium | Low | XS |
-| 4 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
-| 5 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
+| 1 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
+| 2 | 24 | `track-view` takes any size and any number of writes from any account | 🟠 Medium | Low | XS |
+| 3 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
+| 4 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
+| 5 | 33 | Old deployments: none is public since 2026-12-31 (`slics-beta` redirects to www.slics.app, `slics-final` and `slics5` are behind Vercel Authentication). Left: delete the projects and Supabase, and clean up the OAuth redirect URIs | 🟡 Low | Low | XS |
 | 6 | 11 | The last unchecked inputs: profile names and phone, SLIC field types | 🟡 Low | Low | S |
 | 7 | 17 | Audit rows for moderation deletes and roster edits | 🟡 Low | Low | S |
 | 8 | 13 | Delete the Supabase bucket; check a PDF upload by its bytes | 🟡 Low | Low | XS |
@@ -195,53 +195,6 @@ January.
 
 ---
 
-### [ ] 33. Old public deployments run unmaintained code with live credentials
-
-**Risk:** 🟠 Medium · **Change risk:** Low for www.slics.app (separate projects) · **Effort:** S · **New 2026-12-31**
-
-Besides `slics`, the Vercel team has three older projects (Vercel API and CLI,
-2026-12-31, variable names only):
-
-| Project | Answers at | Last production deploy | Holds |
-|---|---|---|---|
-| `slics-beta` | slics-beta.vercel.app, **public** (200) | 2026-09-30 | Supabase service-role key, Supabase URL and anon key, Google OAuth ID and secret, `AUTH_SECRET` |
-| `slics-final` | slics-final.vercel.app, public (200) until 2026-12-31, now behind Vercel Authentication | 2025-04-24 | Google OAuth ID and secret, Supabase service-role key, `AUTH_SECRET` |
-| `slics5` | slics5.vercel.app (500) until 2026-12-31, now behind Vercel Authentication | 2025-04-13 | Supabase public keys |
-
-None of them has a MongoDB variable, so none can reach production's database. But:
-
-- They run code nobody updates. Their Next.js versions predate every fix in #3 and #31.
-- A service-role key bypasses Supabase's row security. Anyone who gets code execution on
-  one of them (the RCE in #31's table) gets the whole Supabase project, including the old
-  directions PDF bucket.
-- If they share www.slics.app's Google OAuth client, its redirect URIs list sites that
-  nobody watches.
-
-Tiago said on 12/6 that `slics-beta` still uses the Supabase project (`TODOS.md` →
-Housekeeping).
-
-**Done 2026-12-31:** `slics-final` and `slics5` were last deployed in April 2025. Their
-Vercel Authentication now covers every address, production included
-(`ssoProtection: all`, set through the Vercel API). Both addresses now redirect to Vercel's
-sign-in, and www.slics.app is unaffected. To undo it, set it back to
-`prod_deployment_urls_and_all_previews` (Settings → Deployment Protection). None of the
-three projects has Web Analytics. In the two weeks before 2026-12-31, the only runtime
-logs on `slics-beta` were two Google sign-in posts without a CSRF token, which looks like
-a bot, not a driver.
-
-**Fix:**
-
-1. **`slics5` and `slics-final`:** ~~turn on Vercel Authentication for production~~
-   (done 2026-12-31). Delete the projects once nobody misses them.
-2. **`slics-beta`:** still public. Decide whether anyone still needs it.
-   - **If yes:** look at what it shows signed out, give it its own Google OAuth client, and
-     redeploy it on a patched Next.
-   - **If no:** delete it, then the Supabase bucket (#13), then the Supabase project.
-3. **Google Cloud:** remove the old sites from production's OAuth client's redirect URIs
-   (#20).
-
----
-
 ### [ ] 24. Rate-limit coverage: `track-view` takes unbounded writes
 
 **Risk:** 🟠 Medium (`track-view`), 🟡 Low (the rest) · **Change risk:** Low · **Effort:** XS
@@ -342,6 +295,70 @@ GitHub APIs.
 
 ---
 
+### [ ] 33. Old public deployments run unmaintained code with live credentials
+
+**Risk:** 🟡 Low since 2026-12-31 (it was 🟠 Medium) · **Change risk:** Low for www.slics.app (separate projects) · **Effort:** XS · **New 2026-12-31, mostly done the same day**
+
+Besides `slics`, the Vercel team has three older projects (Vercel API and CLI,
+2026-12-31, variable names only):
+
+| Project | Answers at | Last production deploy | Holds |
+|---|---|---|---|
+| `slics-beta` | slics-beta.vercel.app, public (200) until 2026-12-31, now a redirect to www.slics.app | 2026-09-30 (the old app) | Supabase service-role key, Supabase URL and anon key, Google OAuth ID and secret, `AUTH_SECRET` |
+| `slics-final` | slics-final.vercel.app, public (200) until 2026-12-31, now behind Vercel Authentication | 2025-04-24 | Google OAuth ID and secret, Supabase service-role key, `AUTH_SECRET` |
+| `slics5` | slics5.vercel.app (500) until 2026-12-31, now behind Vercel Authentication | 2025-04-13 | Supabase public keys |
+
+None of them has a MongoDB variable, so none can reach production's database. But:
+
+- They run code nobody updates. Their Next.js versions predate every fix in #3 and #31.
+- A service-role key bypasses Supabase's row security. Anyone who gets code execution on
+  one of them (the RCE in #31's table) gets the whole Supabase project, including the old
+  directions PDF bucket.
+- If they share www.slics.app's Google OAuth client, its redirect URIs list sites that
+  nobody watches.
+
+Tiago said on 12/6 that `slics-beta` still uses the Supabase project (`TODOS.md` →
+Housekeeping).
+
+**Done 2026-12-31:**
+
+- **`slics-final` and `slics5`** were last deployed in April 2025. Their Vercel
+  Authentication now covers every address, production included (`ssoProtection: all`, set
+  through the Vercel API), so both addresses redirect to Vercel's sign-in. To undo it, set
+  it back to `prod_deployment_urls_and_all_previews` (Settings → Deployment Protection).
+- **`slics-beta` is retired as planned** (Tiago: deprecate it, and send anyone who uses its
+  address to www.slics.app):
+  - Its production is now a deployment with no code. It's a `vercel.json` whose redirect
+    sends every path to `https://www.slics.app/` with a 307, plus an `index.html` that says
+    the same. It's small enough to remake from this description: `framework: null`, no
+    install or build command, `outputDirectory: 'public'` and one redirect,
+    `{ source: '/:path*', destination: 'https://www.slics.app/', permanent: false }`.
+  - Its other addresses point at that deployment too: the project's team alias, and the
+    `git-master` branch alias, which was still serving the old app publicly.
+  - The project is disconnected from the `slics_beta` repo, so a push there can't redeploy
+    the old app.
+  - The old deployments are still in the project, behind Vercel Authentication at their own
+    URLs. To undo it, promote `dpl_862ttfMgszTWNr8XWhFiJ7ZoDayi` and reconnect the repo.
+  - The redirect is a 307 rather than a 308, so browsers don't cache it and it stays
+    reversible.
+- Checked: every `slics-beta`, `slics-final` and `slics5` address either redirects to
+  www.slics.app or asks for Vercel sign-in, and www.slics.app is unaffected.
+- None of the three projects had Web Analytics. In the two weeks before 2026-12-31, the
+  only runtime logs on `slics-beta` were two Google sign-in posts without a CSRF token,
+  which looks like a bot, not a driver.
+
+**Fix, what's left:**
+
+1. **Delete `slics-final` and `slics5`** once nobody misses them, and `slics-beta` once the
+   redirect has done its job. Their environment variables, the Supabase service-role key
+   among them, go with the projects.
+2. **Supabase:** nothing reads it now. Delete the bucket (#13 step 1), then the project, or
+   rotate its service-role key if the project stays.
+3. **Google Cloud:** remove the old sites from production's OAuth client's redirect URIs
+   (#20).
+
+---
+
 ### [ ] 11. The last unchecked inputs
 
 **Risk:** 🟡 Low · **Change risk:** Low · **Effort:** S
@@ -403,7 +420,8 @@ Self-service account deletion stays unaudited on purpose (`ADMIN-USER-DELETION.m
 
 - **Step 1** (code done 2026-12-05): every SLIC with a PDF has a Blob `pdfUrl`, and the
   Supabase fallback, the migration scripts and the bucket's address are gone. **Left:**
-  delete the bucket itself, which waits on `slics-beta` (#33; `TODOS.md` → Housekeeping).
+  delete the bucket itself. Nothing reads it since `slics-beta` became a redirect on
+  2026-12-31 (#33; `TODOS.md` → Housekeeping).
 - **Step 2** (serve files through a signed-in route): **proposed to retire.** Sign-up is
   open (#8), so a file's URL reaches only people who could make an account and see it
   anyway. A proxy route would also make every PDF and photo a function call (the cost

@@ -151,10 +151,6 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 Detail in `SECURITY.md` (re-evaluated 2026-12-31); its "At a glance" table has each
 item's risk and change risk. In this order:
 
-- [ ] **#33** old public projects: `slics-final` and `slics5` are behind Vercel
-      Authentication (2026-12-31), so delete them once nobody misses them; `slics-beta` is
-      still public: protect or delete it (ties to the Supabase bucket below); remove the
-      old sites from the Google OAuth client
 - [ ] **#31** what's left: Next 16 by 2027-01-31 (Platform), `@vercel/blob` 3, `mongodb` 7
       once the adapter allows; merge Dependabot's PRs as they come
 - [ ] **#24** `track-view`: check `numSlic` and add a limit (unbounded writes from any account)
@@ -163,6 +159,10 @@ item's risk and change risk. In this order:
 - [ ] **#20** console checklist; first the dev database (`DEV-DATABASE.md`, stages 1–2 done
       2026-11-12): stage 3, `.env.development.local` and the dev-time warning; stage 4,
       Vercel Preview on it
+- [ ] **#33** what's left: delete `slics-final` and `slics5` (behind Vercel Authentication
+      since 2026-12-31) once nobody misses them, and `slics-beta` (a redirect to
+      www.slics.app since 2026-12-31) once it has done its job; remove the old sites from
+      the Google OAuth client
 - [ ] then #11, #17, #13 step 3, #27, #25; #12 step 2 after Next 16
 - [ ] Decide: retire #14's rest, #16, #18 and #21's TTL (`SECURITY.md` section 4)
 
@@ -172,9 +172,10 @@ item's risk and change risk. In this order:
 
 - [ ] **The Supabase bucket** (Customer Center Directions): SLICs stopped reading it on
       2026-12-05 (the fallback and the migration scripts are gone; every SLIC with a PDF
-      has `pdfUrl`). The Supabase project stays: the old site, slics-beta, still uses it
-      (Tiago, 2026-12-06). Delete the bucket once slics-beta no longer reads it, which
-      closes step 1 of `SECURITY.md` #13
+      has `pdfUrl`). It stayed for the old site, slics-beta (Tiago, 2026-12-06), which has
+      been a redirect to www.slics.app since 2026-12-31 (`SECURITY.md` #33), so nothing
+      reads it now. Delete the bucket, which closes step 1 of `SECURITY.md` #13, then the
+      Supabase project
 - [ ] Gemini: revoke the key in Google AI Studio and remove `GEMINI_API_KEY` from `.env`
       (still there 2026-11-13; gone from Vercel and the code since 2026-10-10)
 - [ ] `/admin/drivers`: link the 20 suggested matches, add details for the new hires, and

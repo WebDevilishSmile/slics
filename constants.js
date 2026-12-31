@@ -42,7 +42,7 @@ export const YEAR_CARD = {
   from: '2026-01-01T05:00:00.000Z',
   to: '2027-01-01T05:00:00.000Z',
   since: 'March',
-  showFrom: '2027-01-01T05:00:00.000Z',
+  showFrom: '2026-12-31T05:00:00.000Z',
   showUntil: '2027-01-18T05:00:00.000Z',
   minLookups: 10,
 };

@@ -8,7 +8,7 @@ and the code in `lib/db/*.js` is the truth.
 Checked against the code on 2026-10-10. When you add a collection, add a row here in the
 same change, along with its indexes (`scripts/createIndexes.js`), a retention decision, a
 line in `deleteUserAccount` if it holds user data, and a line on the privacy page
-(`SECURITY.md` Part 3, "Data layer").
+(`SECURITY.md` section 5, "Data layer").
 
 All collections live in one database: the driver's default (`test`), because
 `MONGODB_URI` names no database and every module calls `client.db()` with no argument.

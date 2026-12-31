@@ -31,7 +31,7 @@ reference), or how and why something was built (the archive).
 |---|---|---|
 | [`DATA-MODEL.md`](DATA-MODEL.md) | Every MongoDB collection: key, writer, personal data, retention | Adding or querying a collection; answering a privacy question |
 | [`OPERATIONS.md`](OPERATIONS.md) | Deploying, configuration, cron and webhooks, scripts, secret rotation, what to do when something breaks | Shipping, rotating a secret, or something's down |
-| [`SECURITY.md`](SECURITY.md) | Threat model, findings (with a status table), and the standing rules | Touching auth, an API route, the data layer or a new collection |
+| [`SECURITY.md`](SECURITY.md) | Threat model, open items by risk (re-evaluated 2026-12-31), the standing rules, and the done items at the bottom | Touching auth, an API route, the data layer or a new collection |
 | [`ON-CALL-SHEET-SYNC.md`](ON-CALL-SHEET-SYNC.md) | Reading the ON CALL SHEET: the tabs and their layout, the parsers, the sync and its alerts, and "Conventions for the sheet". Every stage is built; it stays here because it changes whenever a parser does | Changing a parser, or when the sheet's layout changes |
 
 ## Plans: features with stages still open

@@ -31,7 +31,7 @@ new. Part 5 is about this folder.
 | 13  | An in-app usage page (**built 2026-10-12**, the super admin hub)     | Admin, README   | S–M    | `slicViews`, `comments`                                     |
 | 14  | An admin audit log (partly: `admin_audit`, the hub's Activity)        | Admin           | S      | `SECURITY.md` #17                                           |
 | 15  | A dev database                                                        | You             | S      | `SECURITY.md` #20                                           |
-| 16  | A small test suite                                                    | You             | M      | The sheet parsers, `SECURITY.md` Part 3                     |
+| 16  | A small test suite                                                    | You             | M      | The sheet parsers, `SECURITY.md` §5                     |
 | 17  | CI on GitHub Actions                                                  | You             | S      | `npm run build`, lint, knip                                 |
 | 18  | Schemas at the API boundary                                           | You             | M      | `SECURITY.md` #10–#11                                       |
 | 19  | Next 16                                                               | You             | M      | `SECURITY.md` #3                                            |
@@ -120,7 +120,7 @@ card, tips and phone number.
 **Privacy.** A driver's schedule is personal. Keep it private to that driver. Decide, and
 write down, whether the admin can see logs (recommendation: no, as with history notes).
 Add a `deleteUserAccount` line, a retention decision and a privacy-page line in the same
-change (`SECURITY.md` Part 3).
+change (`SECURITY.md` section 5).
 
 **Stages.**
 
@@ -324,7 +324,7 @@ Added 2026-11-13; the ask, moved word for word from `TODOS.md` → Ideas:
 
 No design notes yet. Opt-in only: a driver's phone number and hours are personal data, so
 it needs a retention decision, a `deleteUserAccount` line and a privacy-page line
-(`SECURITY.md` Part 3), and a switch to stop sharing.
+(`SECURITY.md` section 5), and a switch to stop sharing.
 
 ---
 
@@ -374,7 +374,7 @@ Two files would cover the riskiest code:
   `lib/onCallSheet.js`) against saved CSV fixtures with the names swapped out. They were
   tested by hand on CSV downloads; capture those. A layout change in the sheet is the
   likeliest thing to break.
-- **The route-enumeration auth test** from `SECURITY.md` Part 3: every route, no session →
+- **The route-enumeration auth test** from `SECURITY.md` section 5: every route, no session →
   401; a plain user on admin routes → 403.
 
 Use Vitest, and run it in CI (idea 17).

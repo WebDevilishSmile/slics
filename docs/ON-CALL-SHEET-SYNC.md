@@ -342,6 +342,8 @@ alert, and since 2026-10-14 so do cover weeks.
   - `releaseSyncLock` only lets go when `pending` is unset; otherwise it renews the lease
     and the holder reads again. At most 3 passes; after that the flag stays set for the
     next ping or the cron.
+  - A full read (the daily cron) clears the error of a week whose tab is gone from the sheet
+    (since 2026-12-31, `clearErrorsWithoutTab`), as after the move to the 2027 sheet.
   - Records `lastRunAt`, `lastOutcome` and `lastError` (`{ message, at }` or null) per
     target. The Jobs doc keeps its `lastSyncedAt` / `lastSource` from stage 2.
   - Tested 2026-10-10 on a scratch build against a throwaway database: 401/403, SHIFTERS

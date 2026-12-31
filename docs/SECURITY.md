@@ -47,7 +47,7 @@ suite.
 
 | Order | # | Item | Risk | Change risk | Effort |
 |---|---|---|---|---|---|
-| 1 | 33 | Old public deployments (`slics-beta`, `slics-final`, `slics5`) run unmaintained code with live credentials | 🟠 Medium | Low | S |
+| 1 | 33 | Old public deployments run unmaintained code with live credentials: `slics-beta` is still public (`slics-final` and `slics5` were protected 2026-12-31) | 🟠 Medium | Low | S |
 | 2 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
 | 3 | 24 | `track-view` takes any size and any number of writes from any account | 🟠 Medium | Low | XS |
 | 4 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
@@ -205,8 +205,8 @@ Besides `slics`, the Vercel team has three older projects (Vercel API and CLI,
 | Project | Answers at | Last production deploy | Holds |
 |---|---|---|---|
 | `slics-beta` | slics-beta.vercel.app, **public** (200) | 2026-09-30 | Supabase service-role key, Supabase URL and anon key, Google OAuth ID and secret, `AUTH_SECRET` |
-| `slics-final` | slics-final.vercel.app, **public** (200) | before 2026-10-15 | Google OAuth ID and secret, Supabase service-role key, `AUTH_SECRET` |
-| `slics5` | slics5.vercel.app (500) | before 2026-10-15 | Supabase public keys |
+| `slics-final` | slics-final.vercel.app, public (200) until 2026-12-31, now behind Vercel Authentication | 2025-04-24 | Google OAuth ID and secret, Supabase service-role key, `AUTH_SECRET` |
+| `slics5` | slics5.vercel.app (500) until 2026-12-31, now behind Vercel Authentication | 2025-04-13 | Supabase public keys |
 
 None of them has a MongoDB variable, so none can reach production's database. But:
 
@@ -220,11 +220,20 @@ None of them has a MongoDB variable, so none can reach production's database. Bu
 Tiago said on 12/6 that `slics-beta` still uses the Supabase project (`TODOS.md` →
 Housekeeping).
 
+**Done 2026-12-31:** `slics-final` and `slics5` were last deployed in April 2025. Their
+Vercel Authentication now covers every address, production included
+(`ssoProtection: all`, set through the Vercel API). Both addresses now redirect to Vercel's
+sign-in, and www.slics.app is unaffected. To undo it, set it back to
+`prod_deployment_urls_and_all_previews` (Settings → Deployment Protection). None of the
+three projects has Web Analytics. In the two weeks before 2026-12-31, the only runtime
+logs on `slics-beta` were two Google sign-in posts without a CSRF token, which looks like
+a bot, not a driver.
+
 **Fix:**
 
-1. **`slics5` and `slics-final`:** if nobody uses them, delete the projects. Otherwise turn
-   on Vercel Authentication for production too (Settings → Deployment Protection).
-2. **`slics-beta`:** decide whether anyone still needs it.
+1. **`slics5` and `slics-final`:** ~~turn on Vercel Authentication for production~~
+   (done 2026-12-31). Delete the projects once nobody misses them.
+2. **`slics-beta`:** still public. Decide whether anyone still needs it.
    - **If yes:** look at what it shows signed out, give it its own Google OAuth client, and
      redeploy it on a patched Next.
    - **If no:** delete it, then the Supabase bucket (#13), then the Supabase project.

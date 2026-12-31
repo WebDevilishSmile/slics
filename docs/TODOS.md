@@ -151,8 +151,10 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 Detail in `SECURITY.md` (re-evaluated 2026-12-31); its "At a glance" table has each
 item's risk and change risk. In this order:
 
-- [ ] **#33** old public projects (`slics-beta`, `slics-final`, `slics5`): delete or
-      protect them (ties to the Supabase bucket below)
+- [ ] **#33** old public projects: `slics-final` and `slics5` are behind Vercel
+      Authentication (2026-12-31), so delete them once nobody misses them; `slics-beta` is
+      still public: protect or delete it (ties to the Supabase bucket below); remove the
+      old sites from the Google OAuth client
 - [ ] **#31** what's left: Next 16 by 2027-01-31 (Platform), `@vercel/blob` 3, `mongodb` 7
       once the adapter allows; merge Dependabot's PRs as they come
 - [ ] **#24** `track-view`: check `numSlic` and add a limit (unbounded writes from any account)

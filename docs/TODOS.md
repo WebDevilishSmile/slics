@@ -155,8 +155,8 @@ item's risk and change risk. In this order:
 - [ ] **#15** unique indexes on `users.email`, `accounts`, `slics.numSlic` (no duplicates
       on production, checked 2026-12-31)
 - [ ] **#20** console checklist; first the dev database (`DEV-DATABASE.md`, stages 1–2 done
-      2026-11-12): stage 3, `.env.development.local` and the dev-time warning; stage 4,
-      Vercel Preview on it
+      2026-11-12): stage 3, `.env.development.local` and the dev-time warning; the rest
+      of stage 4, Deployment Protection (Vercel Preview is on it since 2026-12-31)
 - [ ] **#33** what's left: delete `slics-final` and `slics5` (behind Vercel Authentication
       since 2026-12-31) once nobody misses them, and `slics-beta` (a redirect to
       www.slics.app since 2026-12-31) once it has done its job; remove the old sites from

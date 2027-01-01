@@ -16,7 +16,8 @@ sheets, cover weeks and SLICs, and nothing anyone did there reaches a driver.
 - Stage 1 is built: the seed script.
 - Stage 2 is done: the `slics-dev` Atlas user, `DEV_MONGODB_URI` in `.env`, and the first
   copy, written 2026-11-12.
-- Stages 3 and 4 follow.
+- Stage 3 follows.
+- Stage 4's first half is done (2026-12-31): Vercel Preview uses the dev copy.
 
 ## Stage 1 — The seed script (built 2026-10-14)
 
@@ -93,8 +94,10 @@ writing.
 
 ## Stage 4 — Vercel Preview on the dev copy
 
-- Set `MONGODB_URI` for the **Preview** environment to the dev URI, so a branch deployment
-  never touches production.
+- Done 2026-12-31: `MONGODB_URI` for the **Preview** environment is the dev URI, so a branch
+  deployment never touches production's database. It was one variable shared by all three
+  environments; Production and Development keep that one. Preview still has the live Resend,
+  push and Blob keys, so an email sent or a file uploaded from a preview is real.
 - Then turn on Deployment Protection for previews (`SECURITY.md` #20's second half).
 - Keep the cron and webhooks pointed at production only. They're production-only already
   (`vercel.json`, `OPERATIONS.md`).

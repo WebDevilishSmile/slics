@@ -11,7 +11,7 @@ SLICs replaces a paper binder that UPS Feeder drivers used to look up destinatio
 - `npm run dev` — start dev server (Next.js with Turbopack)
 - `npm run build` — production build
 - `npm run start` — run the production build
-- `npm run lint` — ESLint (`next/core-web-vitals` config)
+- `npm run lint` — ESLint (`eslint .` with Next's `core-web-vitals` config; the React Compiler rules are warnings)
 
 There is no test suite configured in this repo.
 
@@ -19,7 +19,7 @@ Environment variables: `.env.example` lists every key the code reads, with a one
 
 ## Architecture
 
-**Stack:** Next.js 15 (App Router) + React 19, MongoDB (native driver, no ODM), NextAuth v5 (beta) for auth, MUI v7 for components, Tailwind for utility classes alongside MUI's `sx` prop, Emotion as the styling engine under MUI.
+**Stack:** Next.js 16 (App Router) + React 19, MongoDB (native driver, no ODM), NextAuth v5 (beta) for auth, MUI v7 for components, Tailwind for utility classes alongside MUI's `sx` prop, Emotion as the styling engine under MUI.
 
 **Path alias:** `@/*` maps to the repo root (e.g. `@/lib/db/client`, `@/lib/db/slics`, `@/auth`).
 

@@ -9,9 +9,6 @@
   // serializeX helpers exported next to the serializeXs that use them.
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    // Loaded through eslint.config.mjs's FlatCompat, which knip can't trace.
-    "eslint",
-    "eslint-config-next",
     // Ships with next; scripts/generateIcons.mjs uses it on purpose (no extra dep).
     "sharp",
     // Only a JSDoc type import in postcss.config.mjs.

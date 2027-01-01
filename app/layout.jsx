@@ -69,7 +69,9 @@ export default async function RootLayout({ children }) {
   const clientSession = session ? JSON.parse(JSON.stringify(session)) : null;
 
   return (
-    <html lang='en' suppressHydrationWarning>
+    // data-scroll-behavior: globals.css scrolls smoothly, and since Next 16 a
+    // page change would too; this keeps it jumping straight to the top.
+    <html lang='en' data-scroll-behavior='smooth' suppressHydrationWarning>
       <Providers session={clientSession}>
         <body className={font.variable}>
           <InitColorSchemeScript attribute='class' />

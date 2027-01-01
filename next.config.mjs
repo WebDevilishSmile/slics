@@ -83,6 +83,9 @@ const nextConfig = {
   },
   // No `X-Powered-By: Next.js` (docs/SECURITY.md #30).
   poweredByHeader: false,
+  // `next dev` would write an AGENTS.md into the repo; CLAUDE.md covers it.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     remotePatterns: [
       new URL('https://lh3.googleusercontent.com/**'),

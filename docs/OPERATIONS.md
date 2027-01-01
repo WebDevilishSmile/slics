@@ -34,8 +34,9 @@ script with `--dry-run` and a reverse twin, one commit per step.
   - An email in the app's look goes from `/admin/super/email` (super admin, since
     2026-11-11): Resend's API with `RESEND_API_KEY`, from `tiago@slics.app`, replies to the
     same address. It isn't in Gmail's Sent folder; "Send me a copy" BCCs the inbox.
-- **The gate is `npm run build`**, run in a scratch copy of the repo, never while
-  `next dev` is running in the same folder (both write `.next/`). `npm run lint` and
+- **The gate is `npm run build`**, run in a scratch copy of the repo while
+  `next dev` is running in yours (since Next 16 dev writes `.next/dev`, apart from the
+  build, but the two still share memory and `node_modules`). `npm run lint` and
   `npm run lint:dead` (knip) also work. There's no test suite.
 - **Watch the deploy:** `vercel ls` for the newest deployment, then
   `vercel inspect <url> --wait` until it's Ready.

@@ -47,7 +47,7 @@ suite.
 
 | Order | # | Item | Risk | Change risk | Effort |
 |---|---|---|---|---|---|
-| 1 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): **Next 16 by 2027-01-31**, when Next 15's security releases end; `@vercel/blob` 3; `mongodb` 7 once the adapter allows | 🟡 Low, 🔴 High from 2027-01-31 | Medium | M |
+| 1 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): `@vercel/blob` 3; `mongodb` 7 once the adapter allows (Next 16 shipped 2026-12-31) | 🟡 Low | Low | S |
 | 2 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
 | 3 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
 | 4 | 33 | Old deployments: none is public since 2026-12-31 (`slics-beta` redirects to www.slics.app, `slics-final` and `slics5` are behind Vercel Authentication). Left: delete the projects and Supabase, and clean up the OAuth redirect URIs | 🟡 Low | Low | XS |
@@ -128,7 +128,7 @@ of it (types and lengths) is in #11.
 
 ### [ ] 31. Dependencies are behind on security fixes again
 
-**Risk:** 🟡 Low since the 2026-12-31 patch (it was 🔴 High), 🔴 High again on 2027-01-31 if the app is still on Next 15 · **Change risk:** Medium (Next 16, `@vercel/blob` 3) · **Effort:** M · **New 2026-12-31, mostly done the same day**
+**Risk:** 🟡 Low since the 2026-12-31 patch (it was 🔴 High) · **Change risk:** Low (`@vercel/blob` 3) · **Effort:** S · **New 2026-12-31, mostly done the same day**
 
 On 2026-12-31, `npm audit --omit=dev` reported 11 problems: 4 critical, 6 high and 1
 moderate. Section 5's "audit before every deploy" hadn't been happening, and the repo's
@@ -158,7 +158,16 @@ Dependabot alerts and security updates were off.
 - **After the deploy, on a phone:** Google sign-in, a PDF upload, an admin toggle and the
   cover Refresh. The Refresh exercises the Mongo driver's heaviest writes.
 
-**Left: 8 findings in 4 packages, none on a path that handles a request:**
+**Next 16 shipped 2026-12-31** (16.5.3, a month before Next 15's security releases end):
+- `revalidateTag` takes `{ expire: 0 }`, so a feature switch still applies at once.
+- `npm run lint` is `eslint .`. The React Compiler's rules are warnings (35 places).
+- `<html data-scroll-behavior='smooth'>` keeps page changes jumping to the top.
+- `middleware.js` → `proxy.js` is still to do, on its own (the old name works, with a
+  build warning).
+- Checked on the dev copy: every page signed out, as a driver and as super admin.
+- Roll back with Vercel's Instant Rollback, then `git revert`.
+
+**Left after the patch: 8 findings in 4 packages (6 since Next 16, which cleared `postcss`), none on a path that handles a request:**
 
 | Package | Advisory | Why it can wait | Fix |
 |---|---|---|---|
@@ -167,23 +176,10 @@ Dependabot alerts and security updates were off.
 | `postcss` 8.4.31, pinned inside `next` | Four advisories (high and moderate): source-map file reads, an unescaped `</style>` | Runs only at build time, on the app's own CSS. 15.5.31 still pins it | Next 16 |
 | `zod` 4.1.11, via `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-config` | GHSA-mrhx-c7xc-m3w5 (high): memory exhaustion | It's the CLI config reader, not request handling | `@vercel/blob` 3 |
 
-**Next 15's security releases end 2027-01-31** (`nextjs.org/support-policy`, extended from
-2026-10-21). After that a new Next.js advisory has no 15.x fix, so Next 16 has to land in
-January.
-
 **Fix, what's left:**
 
-1. **Next 16 by 2027-01-31**, as its own commit, through a preview deployment first. It
-   means:
-   - production builds on Turbopack, which dev already uses (`next build --webpack` is the
-     fallback);
-   - `next lint` replaced by `eslint .`;
-   - `revalidateTag`'s new second argument in `lib/db/appSettings.js`, with an immediate
-     expiry so a feature switch still applies at once;
-   - `middleware.js` → `proxy.js`, later and on its own (the old name still works).
-
-   The nonces (#12) follow once 16 has run cleanly, so a blank page has only one
-   suspect.
+1. `middleware.js` → `proxy.js`, on its own. The nonces (#12) follow once 16 has run
+   cleanly, so a blank page has only one suspect.
 2. `@vercel/blob` 3 as its own commit, testing a SLIC PDF, a SLIC document and an email
    attachment.
 3. `mongodb` 7 once the adapter's peer range allows it.
@@ -240,8 +236,8 @@ GitHub APIs.
   every preview and every deployment URL of `slics`. The old projects are #33.
 - [ ] **Dev/prod split.** Local `.env` still points at production, so `npm run dev`, every
   script and every "let me just check" query run on live data. Finish `DEV-DATABASE.md`
-  stages 3–4: `.env.development.local` with the dev-time warning, then Vercel Preview on
-  the dev database. **This is the most useful line here.**
+  stage 3: `.env.development.local` with the dev-time warning. Vercel Preview uses the
+  dev copy since 2026-12-31.
 - [ ] **Atlas least privilege:** the app's user has `readWrite` on the one database and
   nothing more. A second user with `dbAdmin` runs the index scripts from a laptop.
 - [ ] **Atlas network access:** with Vercel's dynamic IPs it's probably `0.0.0.0/0`. That's
@@ -459,7 +455,7 @@ the rest. So nonces guard against a bug that doesn't exist yet. They'd cost:
 - a full iPhone standalone test.
 
 A missed script is a blank page for drivers. **Recommendation:** do it after the Next 16
-migration (RECOMMENDATIONS #19, due by 2027-01-31, #31) has run cleanly, as its own change:
+migration (RECOMMENDATIONS #19, shipped 2026-12-31, #31) has run cleanly, as its own change:
 then a blank page has one suspect, not two.
 
 ---

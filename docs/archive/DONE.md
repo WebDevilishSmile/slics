@@ -379,6 +379,10 @@ sign in process should be in the /sign-in page.
 
 ## Security (`SECURITY.md`)
 
+- [x] **Next 16** (#31, `RECOMMENDATIONS.md` #19): 16.5.3, before Next 15's security
+      releases end on 2027-01-31 (shipped 2026-12-31)
+- [x] **#20** `DEV-DATABASE.md` stage 4: Vercel Preview on the dev database (done
+      2026-12-31)
 - [x] **#24** `track-view`: check `numSlic` and add a limit, plus limits on votes and
       `add-phone` (done 2026-12-31: 300 lookups an hour, 60 votes per 10 minutes, 20 profile
       saves an hour; #11's name and phone rules on `add-phone` with it)

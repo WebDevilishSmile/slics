@@ -135,8 +135,6 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 - **CI on GitHub Actions** (S, #17): build and lint on every push
 - **Schemas at the API boundary** (M, #18): zod per collection (`SECURITY.md` #11 now
   recommends per-route `validateX` functions instead)
-- **Next 16** (M, #19): **by 2027-01-31**, when Next 15's security releases end
-  (`SECURITY.md` #31 has the steps); #12's nonces after it, on their own
 - **Error alerts** (S, #20): a 500 on a driver's phone reaches you first
 - **Static public pages** (M): `/`, `/help`, `/privacy`, `/terms` and the 404 as static
   files, with the header's signed-in parts from the client. Less pressing on Vercel Pro
@@ -150,18 +148,18 @@ Effort: S = an evening or two · M = a few evenings · L = a project with stages
 Detail in `SECURITY.md` (re-evaluated 2026-12-31); its "At a glance" table has each
 item's risk and change risk. In this order:
 
-- [ ] **#31** what's left: Next 16 by 2027-01-31 (Platform), `@vercel/blob` 3, `mongodb` 7
+- [ ] **#31** what's left (Next 16 is live): `@vercel/blob` 3, `mongodb` 7
       once the adapter allows; merge Dependabot's PRs as they come
 - [ ] **#15** unique indexes on `users.email`, `accounts`, `slics.numSlic` (no duplicates
       on production, checked 2026-12-31)
 - [ ] **#20** console checklist; first the dev database (`DEV-DATABASE.md`, stages 1–2 done
-      2026-11-12): stage 3, `.env.development.local` and the dev-time warning; the rest
-      of stage 4, Deployment Protection (Vercel Preview is on it since 2026-12-31)
+      2026-11-12): stage 3, `.env.development.local` and the dev-time warning; stage 4
+      (Vercel Preview on it) is done, 2026-12-31
 - [ ] **#33** what's left: delete `slics-final` and `slics5` (behind Vercel Authentication
       since 2026-12-31) once nobody misses them, and `slics-beta` (a redirect to
       www.slics.app since 2026-12-31) once it has done its job; remove the old sites from
       the Google OAuth client
-- [ ] then #11 (the SLIC form's field types), #17, #13 step 3, #27, #25; #12 step 2 after Next 16
+- [ ] then #11 (the SLIC form's field types), #17, #13 step 3, #27, #25; #12 step 2 once Next 16 has run cleanly
 - [ ] Decide: retire #14's rest, #16, #18 and #21's TTL (`SECURITY.md` section 4)
 
 ---

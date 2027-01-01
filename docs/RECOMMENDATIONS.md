@@ -34,7 +34,7 @@ new. Part 5 is about this folder.
 | 16  | A small test suite                                                    | You             | M      | The sheet parsers, `SECURITY.md` §5                     |
 | 17  | CI on GitHub Actions                                                  | You             | S      | `npm run build`, lint, knip                                 |
 | 18  | Schemas at the API boundary                                           | You             | M      | `SECURITY.md` #10–#11                                       |
-| 19  | Next 16, by 2027-01-31                                                | You             | M      | `SECURITY.md` #31                                           |
+| 19  | ~~Next 16~~ shipped 2026-12-31                                          | You             | M      | `SECURITY.md` #31                                           |
 | 20  | Error alerts                                                          | You             | S      | Vercel logs                                                 |
 | 21  | Drivers helping drivers                                               | Drivers         | M–L    | `/profile`, `PhoneField`, verified drivers                  |
 
@@ -393,10 +393,7 @@ handler. Unknown keys become a 400 instead of a write. Start with it in the dail
 
 ### 19. Next 16
 
-**Due by 2027-01-31**, when Next 15's security releases end (`SECURITY.md` #31, which
-lists the code changes). It also clears the `postcss` that Next 15 pins and the deprecated
-`next lint` (#3). Ship it through a preview deployment, with a full phone walk of sign-in,
-tips, PDFs and the admin pages, and keep the CSP nonces (#12) for after.
+**Done 2026-12-31** (`SECURITY.md` #31 has what changed). The CSP nonces (#12) come after.
 
 ### 20. Error alerts
 

@@ -30,6 +30,17 @@ function initialsAvatar(first, last) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
+// Says how to get in, since a driver here may have joined with Google and
+// forgotten. The 409 already tells the caller the account exists.
+const emailTaken = () =>
+  NextResponse.json(
+    {
+      error:
+        'That email already has a SLICs account. Sign in, or use Continue with Google if that’s how you joined.',
+    },
+    { status: 409 }
+  );
+
 export async function POST(request) {
   const ip = getClientIp(request);
   const rate = await checkRateLimit({
@@ -63,17 +74,7 @@ export async function POST(request) {
       .collection('users')
       .findOne({ email: emailLower });
 
-    if (existing) {
-      return NextResponse.json(
-        // Says how to get in, since a driver here may have joined with Google
-        // and forgotten. The 409 already tells the caller the account exists.
-        {
-          error:
-            'That email already has a SLICs account. Sign in, or use Continue with Google if that’s how you joined.',
-        },
-        { status: 409 }
-      );
-    }
+    if (existing) return emailTaken();
 
     // The old address of an account combined into another
     // (docs/ACCOUNT-MERGE.md): it would start a third.
@@ -117,6 +118,9 @@ export async function POST(request) {
 
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
+    // Two sign-ups with one email at once: both passed the check above, and
+    // the unique index refused the second (docs/SECURITY.md #15).
+    if (error?.code === 11000) return emailTaken();
     // The error's class and code only: a MongoDB error's message can quote
     // the email it failed on (docs/SECURITY.md #22).
     console.error('Registration failed:', error?.name, error?.code ?? '');

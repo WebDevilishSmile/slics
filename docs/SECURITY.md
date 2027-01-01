@@ -48,7 +48,6 @@ suite.
 | Order | # | Item | Risk | Change risk | Effort |
 |---|---|---|---|---|---|
 | 1 | 31 | What's left of the dependency fixes (the patch shipped 2026-12-31): `@vercel/blob` 3; `mongodb` 7 once the adapter allows (Next 16 shipped 2026-12-31) | 🟡 Low | Low | S |
-| 2 | 15 | Unique indexes on `users.email`, `accounts` and `slics.numSlic` (production has no duplicates, so they can go in now) | 🟠 Medium | Low | S |
 | 3 | 20 | Console checklist: the dev/prod split, Atlas, Google OAuth, Firewall, GitHub | 🟠 Medium | Low | Checklist |
 | 4 | 33 | Old deployments: none is public since 2026-12-31 (`slics-beta` redirects to www.slics.app, `slics-final` and `slics5` are behind Vercel Authentication). Left: delete the projects and Supabase, and clean up the OAuth redirect URIs | 🟡 Low | Low | XS |
 | 5 | 11 | The last unchecked inputs: SLIC field types and lengths (profile names and phone done 2026-12-31) | 🟡 Low | Low | S |
@@ -187,41 +186,6 @@ Dependabot alerts and security updates were off.
 
 **Keeping it working:** every bump so far stayed on its own line. Roll back with
 `git revert` and a redeploy.
-
----
-
-### [ ] 15. No unique indexes where the app has a uniqueness rule
-
-**Risk:** 🟠 Medium · **Change risk:** Low · **Effort:** S
-
-Every uniqueness rule is still "look, then write": registration, `createSlic`, and the
-Google link by email (#8). `lib/db/indexSpecs.mjs` has `users.email` and `slics.numSlic`
-as plain indexes, and Auth.js's `accounts` has none at all, because the adapter creates
-none. A double-tapped sign-up on a slow connection makes two rows with one email, and then
-it's ambiguous which account a Google sign-in links to. That ambiguity is the hole #8
-closed.
-
-**Production, 2026-12-31:**
-- 272 users, with 0 duplicate emails (exact or case-insensitive; every email is stored
-  lowercase).
-- 0 duplicate `accounts` (provider, providerAccountId) pairs.
-- 364 SLICs, with 0 duplicate `numSlic`.
-
-So all three unique indexes can be built today. `alphaSlic` has 9 duplicated codes, so
-leave it non-unique (decide separately whether those are real).
-
-**Fix:**
-
-1. In `indexSpecs.mjs`, make `users.email` and `slics.numSlic` unique. Add
-   `accounts { provider: 1, providerAccountId: 1 }` unique and `accounts { userId: 1 }`.
-2. Mongo refuses an index with the same key and different options, so
-   `scripts/createIndexes.js` must drop the old plain index first. Give it a `--dry-run`
-   that only reports duplicates.
-3. Catch `E11000` in `app/api/auth/register` and `createSlic`, and return the existing 409
-   message.
-
-The System health page picks up the new specs on its own. If a duplicate appears before the
-run, the build fails and changes nothing.
 
 ---
 
@@ -777,6 +741,22 @@ phishing scare. The plan then is that `authorize()` refuses a password for staff
 - `cover/[position]` was deleted.
 
 Field types and lengths are #11.
+
+### [x] 15. No unique indexes where the app has a uniqueness rule
+
+**Was:** 🟠 Medium · **Done:** 2027-01-01.
+
+- Every uniqueness rule was "look, then write". On the dev copy, six sign-ups at once with
+  one email made five accounts, and five saves of one new SLIC made five.
+- `users.email`, `accounts` (`provider`, `providerAccountId`) and `slics.numSlic` are
+  unique, and `accounts.userId` is indexed. Production had no duplicates.
+- The one that loses the race gets the usual 409 (`app/api/auth/register`, `createSlic`);
+  `lib/db/accountLinking.js` goes on with the link the other sign-in made.
+- `npm run db:indexes` builds a unique index beside the plain one it replaces, then drops the
+  plain one. `-- --dry-run` counts duplicates first; `-- --undo` puts the plain ones back.
+- System health counts a unique index as there only if it's unique.
+- `alphaSlic` stays non-unique: 9 codes are on two SLICs. Whether those are real is a
+  separate question.
 
 ### [x] 19. Self-demotion, the last admin, and identity by email
 

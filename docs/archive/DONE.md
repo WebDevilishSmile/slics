@@ -379,6 +379,8 @@ sign in process should be in the /sign-in page.
 
 ## Security (`SECURITY.md`)
 
+- [x] **#15** unique indexes on `users.email`, `accounts` and `slics.numSlic`, built on
+      production (done 2027-01-01)
 - [x] **Next 16** (#31, `RECOMMENDATIONS.md` #19): 16.5.3, before Next 15's security
       releases end on 2027-01-31 (shipped 2026-12-31)
 - [x] **#20** `DEV-DATABASE.md` stage 4: Vercel Preview on the dev database (done

@@ -150,8 +150,6 @@ item's risk and change risk. In this order:
 
 - [ ] **#31** what's left (Next 16 is live): `@vercel/blob` 3, `mongodb` 7
       once the adapter allows; merge Dependabot's PRs as they come
-- [ ] **#15** unique indexes on `users.email`, `accounts`, `slics.numSlic` (no duplicates
-      on production, checked 2026-12-31)
 - [ ] **#20** console checklist; first the dev database (`DEV-DATABASE.md`, stages 1–2 done
       2026-11-12): stage 3, `.env.development.local` and the dev-time warning; stage 4
       (Vercel Preview on it) is done, 2026-12-31

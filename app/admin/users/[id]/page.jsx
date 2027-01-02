@@ -58,6 +58,7 @@ async function UserPage({ params }) {
             src={user.image || '/default-avatar.png'}
             alt={`${displayName(user.name)}'s avatar`}
             fill
+            sizes='6rem'
             style={{ objectFit: 'cover', borderRadius: '50%' }}
           />
         </Box>

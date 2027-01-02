@@ -10,7 +10,6 @@ with the detail. Items move **Inbox → Ideas → Next → Now → done**, and a
 
 <!-- Add anything here, any wording. -->
 
-
 ---
 
 ## Now

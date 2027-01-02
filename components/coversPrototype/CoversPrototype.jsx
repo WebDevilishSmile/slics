@@ -31,7 +31,7 @@ import JobsPager from './JobsPager';
 import { PlaceCard, ReferenceNote } from './PlaceCard';
 import PrototypeControls from './PrototypeControls';
 import Segmented from './Segmented';
-import StickyBar from './StickyBar';
+import StickyBar, { BAR_HEIGHT } from './StickyBar';
 import { usePrototypeList } from './usePrototypeList';
 import WeekRow from './WeekRow';
 
@@ -167,19 +167,35 @@ function Board({
     window.scrollTo({ top: back, behavior: 'instant' });
   }, [view]);
 
-  // From the pager under the jobs, a new page starts at the top of the jobs.
+  // The pager above the jobs stays in view under the bar. Not beside today's
+  // sticky week bar, which it would collide with.
+  const pagerSticks = is('paging') && is('week');
+
+  // A new page starts at its first job, right under the pager where it sticks,
+  // so the arrows don't move from under a thumb. Where the pager doesn't stick,
+  // only the one under the jobs moves the page, up to the heading.
   const jobsHeading = useRef(null);
-  const toTop = useRef(false);
-  const pageFromBottom = (next) => {
-    toTop.current = true;
+  const topPager = useRef(null);
+  const jobRows = useRef(null);
+  const turnedFrom = useRef(null);
+  const turnPage = (next, where) => {
+    turnedFrom.current = where;
     setPage(next);
   };
   useEffect(() => {
-    if (!toTop.current) return;
-    toTop.current = false;
-    jobsHeading.current?.focus({ preventScroll: true });
-    jobsHeading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [currentPage]);
+    const from = turnedFrom.current;
+    turnedFrom.current = null;
+    if (!from) return;
+    if (from === 'bottom') jobsHeading.current?.focus({ preventScroll: true });
+    if (pagerSticks && topPager.current && jobRows.current) {
+      const gap = parseFloat(getComputedStyle(jobRows.current).marginTop);
+      const stuckTo = parseFloat(getComputedStyle(topPager.current).top) + topPager.current.offsetHeight + gap;
+      const firstJob = jobRows.current.getBoundingClientRect().top + window.scrollY - stuckTo;
+      if (window.scrollY > firstJob) window.scrollTo({ top: firstJob, behavior: 'instant' });
+    } else if (from === 'bottom') {
+      jobsHeading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, [currentPage, pagerSticks]);
 
   const selectWeek = (next) => {
     setWeek(next);
@@ -339,7 +355,15 @@ function Board({
           )}
 
           {is('paging') && (
-            <JobsPager where='top' page={currentPage} perPage={perPage} count={shown.length} onPage={setPage} />
+            <JobsPager
+              ref={topPager}
+              where='top'
+              page={currentPage}
+              perPage={perPage}
+              count={shown.length}
+              onPage={(next) => turnPage(next, 'top')}
+              stickUnder={pagerSticks && (is('views') ? BAR_HEIGHT : '0px')}
+            />
           )}
 
           {shown.length === 0 ? (
@@ -357,13 +381,13 @@ function Board({
               </Button>
             </Box>
           ) : is('rows') ? (
-            <Stack component='ul' spacing={1.5} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+            <Stack ref={jobRows} component='ul' spacing={1.5} sx={{ listStyle: 'none', m: 0, p: 0 }}>
               {pageJobs.map((job) => (
                 <JobRow key={job._id} job={job} list={list.controls} onOpen={openJob} />
               ))}
             </Stack>
           ) : (
-            <Stack spacing={2.5}>
+            <Stack ref={jobRows} spacing={2.5}>
               {pageJobs.map((job) => (
                 <CoverBidJobCard key={job._id} job={job} onSelect={openJob} list={list.controls} />
               ))}
@@ -371,7 +395,7 @@ function Board({
           )}
 
           {is('paging') ? (
-            <JobsPager where='bottom' page={currentPage} perPage={perPage} count={shown.length} onPage={pageFromBottom} />
+            <JobsPager where='bottom' page={currentPage} perPage={perPage} count={shown.length} onPage={(next) => turnPage(next, 'bottom')} />
           ) : (
             <TablePagination
               component='div'

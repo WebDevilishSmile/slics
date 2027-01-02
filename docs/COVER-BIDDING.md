@@ -194,6 +194,9 @@ interact with it before implementing any or all of the changes".
 - **Nothing is saved:** the list is page state (`usePrototypeList.js`), a report isn't
   sent and dispatch isn't dialed. The live page and its components are unchanged; the Now
   side is those components.
+- **The pager stays in view** (asked 2027-01-01, part of Paging): it sticks under the Jobs / Your list
+  bar while the jobs scroll, except on a phone held sideways, and a new page starts at its
+  first job. The one below the jobs is still there; decide whether it's needed.
 - [ ] **Decide each change**, then move the chosen ones to `/covers`, with creator mode, the
       `/help` guide and the wide layout, and delete the page,
       `components/coversPrototype/`, its tile (`STAFF_AREAS`, `ToolTiles.jsx`) and title, and `getWeekReadTimes`

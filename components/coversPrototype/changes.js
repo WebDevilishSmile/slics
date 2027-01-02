@@ -3,7 +3,7 @@
 // key is what `?now=` names.
 export const CHANGES = [
   { key: 'rows', label: 'Job rows', detail: 'Short rows with an Add button. Tap one for details.' },
-  { key: 'paging', label: 'Paging', detail: 'Above and below the jobs, 25 at a time.' },
+  { key: 'paging', label: 'Paging', detail: '25 at a time, and the page you’re on stays in view.' },
   { key: 'views', label: 'Jobs / Your list', detail: 'One at a time, from a bar that stays under the header.' },
   { key: 'week', label: 'Week and search', detail: 'Arrows between weeks, and search right above the jobs.' },
   { key: 'filters', label: 'Filters', detail: 'Open / All always there, the rest in a sheet.' },

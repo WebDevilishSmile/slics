@@ -6,12 +6,19 @@ import Segmented from './Segmented';
 
 // The header's height at each size (MUI's toolbar mixin, which the header
 // uses), as `top`, so the bar stops under the fixed header and not behind it.
-const underHeader = (rules) =>
+// `below` is the height of anything already stuck between the two.
+export const underHeader = (rules, below = '0px') =>
   Object.fromEntries(
-    Object.entries(rules).map(([key, value]) =>
-      typeof value === 'object' ? [key, underHeader(value)] : [key === 'minHeight' ? 'top' : key, value],
-    ),
+    Object.entries(rules).map(([key, value]) => {
+      if (typeof value === 'object') return [key, underHeader(value, below)];
+      if (key !== 'minHeight') return [key, value];
+      return ['top', `calc(${typeof value === 'number' ? `${value}px` : value} + ${below})`];
+    }),
   );
+
+// The bar's own height: its padding and its track's around a 2.75rem button
+// (Segmented), for the pager that sticks under it.
+export const BAR_HEIGHT = '(24px + 2.75rem)';
 
 // "Jobs · 70 | Your list · 4" and, beside it, the filter button (`children`).
 // `stick` is off beside today's own sticky week bar, which it would collide with.

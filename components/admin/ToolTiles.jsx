@@ -12,6 +12,7 @@ import {
   HandymanOutlined,
   LocalShippingOutlined,
   MailOutlined,
+  PhonelinkSetupOutlined,
   PlaceOutlined,
   VerifiedUserOutlined,
 } from '@mui/icons-material';
@@ -30,6 +31,7 @@ const ICONS = {
   '/admin/users': GroupOutlined,
   '/admin/jobs': LocalShippingOutlined,
   '/admin/cover': CalendarMonthOutlined,
+  '/admin/cover/prototype': PhonelinkSetupOutlined,
   '/admin/super/email': MailOutlined,
   '/admin/super': AdminPanelSettingsOutlined,
 };

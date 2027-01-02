@@ -674,8 +674,13 @@ export const STAFF_AREAS = [
     group: 'work',
     label: 'Covers',
     description: 'Cover jobs, drivers, lists and history, and Covers before it opens to every driver.',
-    // One row to the Covers hub, which lists its tools (COVER_TOOLS below).
-    links: [{ href: '/admin/cover', label: 'Covers', blurb: 'Jobs, drivers, lists, history' }],
+    // One tile to the Covers hub, which lists its tools (COVER_TOOLS below).
+    links: [
+      { href: '/admin/cover', label: 'Covers', blurb: 'Jobs, drivers, lists, history' },
+      // While its changes are being decided (docs/COVER-BIDDING.md,
+      // "Mobile-first prototype").
+      { href: '/admin/cover/prototype', label: 'Covers Prototype', blurb: 'Try the new phone layout' },
+    ],
   },
   {
     key: 'gyms',

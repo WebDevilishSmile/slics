@@ -58,6 +58,7 @@ const PAGE_TITLES = [
   ['/admin/cover/lists', 'Cover Lists'],
   ['/admin/cover/history', 'Cover History'],
   ['/admin/cover/reports', 'Cover Reports'],
+  ['/admin/cover/prototype', 'Covers Prototype'],
   ['/admin/cover', 'Covers'],
   ['/admin/jobs', 'Jobs'],
   ['/admin/planet-fitness', 'Planet Fitness'],

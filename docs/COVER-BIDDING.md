@@ -178,6 +178,39 @@ pick list.
 - The notifications themselves are previewed with "Send me a sample" on
   `/admin/super/notifications`.
 
+### Mobile-first prototype (built 2027-01-01, nothing decided yet)
+
+Tiago asked how to make `/covers` easier to use and more accessible, with paging above and
+below the jobs, for an app used mostly on phones, and to "see the changes first and
+interact with it before implementing any or all of the changes".
+
+- [x] **`/admin/cover/prototype`** (the Covers area, so every admin can try it and say what
+      they think; a tile under Jobs and covers on `/admin`): the phone layout in a phone-wide column, with "Try the changes" switching each
+      change between Now and New, and an ordinary day or bid day. The choices stay in the
+      address (`?now=rows,paging`, `?day=bid`).
+- **Real:** the jobs, as `/covers` sends them (`toDriverCoverJob`, hidden jobs left out).
+  **Made up:** the place, the call-in time, the first three jobs on the list, and which
+  jobs are taken in the week it opens on (one in three: after bid day every real one is).
+- **Nothing is saved:** the list is page state (`usePrototypeList.js`), a report isn't
+  sent and dispatch isn't dialed. The live page and its components are unchanged; the Now
+  side is those components.
+- [ ] **Decide each change**, then move the chosen ones to `/covers`, with creator mode, the
+      `/help` guide and the wide layout, and delete the page,
+      `components/coversPrototype/`, its tile (`STAFF_AREAS`, `ToolTiles.jsx`) and title, and `getWeekReadTimes`
+      (`lib/db/syncState.js`) if it's unused.
+
+| Change (`?now=` key) | Now | New |
+|---|---|---|
+| Job rows (`rows`) | Cards, about 185px each: day chips, Show route, an info icon | Rows, about 90px: days on one line, a line of route, a labeled Add; tap for details |
+| Paging (`paging`) | Below the jobs, 50 at a time | Above and below, 25 at a time; the lower one returns to the first job |
+| Jobs / Your list (`views`) | The list above the jobs | One at a time, from a bar that sticks under the header; bid day opens on the list |
+| Week and search (`week`) | In a bar that sticks behind the header | ‹ › between weeks, a calendar that closes on a pick, search above the jobs |
+| Filters (`filters`) | A folded panel | Open / All with counts always shown; sort and days in a bottom sheet |
+| Job details (`details`) | Day chips and the route as written | Each day's route with stops linked to SLICs, next and previous job, Add at the bottom |
+| Top of the page (`top`) | The place panel and the long note | A small place card (Call dispatch on bid day), a shorter note, when the sheet was last read |
+
+If these ship, the list's own hint ("Add them with + in the jobs below") needs new words.
+
 ### One week on /covers (2026-10-28)
 
 Tiago: "having two Covers one for the week of and one for the following week is
